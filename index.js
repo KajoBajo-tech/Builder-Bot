@@ -1,7 +1,9 @@
 const {
   Client,
+  Events,
   GatewayIntentBits,
   Collection,
+  MessageFlags,
   REST,
   Routes,
 } = require("discord.js");
@@ -14,18 +16,22 @@ const commandsList = [
   require("./add-channels.js"),
   require("./add-roles.js"),
   require("./delete-channels.js"),
+  require("./delete-roles.js"),
   require("./permissions-preset.js"),
 ];
 
 const slashData = [];
 for (const cmd of commandsList) {
+  if (!cmd?.data?.name || typeof cmd.execute !== "function") {
+    throw new Error("Nieprawidłowa definicja komendy (brak data.name lub execute).");
+  }
   client.commands.set(cmd.data.name, cmd);
   slashData.push(cmd.data.toJSON());
 }
 
 const rest = new REST({ version: "10" }).setToken(TOKEN);
 
-client.once("ready", async () => {
+client.once(Events.ClientReady, async () => {
   console.log(`🔥 Bot śmiga jako: ${client.user.tag}`);
   try {
     await rest.put(Routes.applicationCommands(CLIENT_ID), { body: slashData });
@@ -46,11 +52,11 @@ client.on("interactionCreate", async (interaction) => {
     console.error(error);
     const msg = {
       content: "❌ Wystąpił błąd podczas wykonywania tej komendy!",
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     };
     if (interaction.replied || interaction.deferred)
-      await interaction.followUp(msg);
-    else await interaction.reply(msg);
+      await interaction.followUp(msg).catch(() => {});
+    else await interaction.reply(msg).catch(() => {});
   }
 });
 

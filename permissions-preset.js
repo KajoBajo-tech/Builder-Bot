@@ -3,6 +3,7 @@ const {
   PermissionFlagsBits,
   ChannelType,
   EmbedBuilder,
+  MessageFlags,
 } = require('discord.js');
 
 // Gotowe motywy uprawnień
@@ -222,8 +223,11 @@ const commandData = new SlashCommandBuilder()
 async function handlePresetCommand(interaction) {
   if (!interaction.isChatInputCommand()) return;
   if (interaction.commandName !== 'szablon-uprawnien') return;
+  if (!interaction.guild) {
+    return interaction.reply({ content: '❌ Ta komenda działa tylko na serwerze.', flags: MessageFlags.Ephemeral });
+  }
 
-  await interaction.deferReply({ ephemeral: true });
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
   try {
     const presetKey = interaction.options.getString('motyw', true);
@@ -256,8 +260,12 @@ async function handlePresetCommand(interaction) {
         (ch) => ch.parentId === targetChannel.id
       );
       for (const [, child] of children) {
-        await child.lockPermissions().catch(() => null);
-        syncedCount++;
+        try {
+          await child.lockPermissions();
+          syncedCount++;
+        } catch {
+          // Pominięto kanał bez uprawnień do synchronizacji
+        }
       }
     }
 
@@ -292,6 +300,8 @@ async function handlePresetCommand(interaction) {
 
 module.exports = {
   PRESETS,
+  data: commandData,
+  execute: handlePresetCommand,
   commandData,
   handlePresetCommand,
 };
