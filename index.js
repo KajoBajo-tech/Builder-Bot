@@ -12,9 +12,12 @@ const {
   CLIENT_ID,
   geminiApiKey,
   aiChannelId,
+  ticketStaffRoleId,
+  ticketCategoryId,
 } = require("./config.json");
 const { startDashboard } = require("./dashboard/server.js");
 const { createAiHandler } = require("./aiHandler.js");
+const { handleTicketButton } = require("./ticketHandler.js");
 
 const client = new Client({
   intents: [
@@ -33,6 +36,7 @@ const commandsList = [
   require("./delete-channels.js"),
   require("./delete-roles.js"),
   require("./permissions-preset.js"),
+  require("./ticket-panel.js"),
 ];
 
 const slashData = [];
@@ -59,6 +63,16 @@ client.once(Events.ClientReady, async () => {
 });
 
 client.on("interactionCreate", async (interaction) => {
+  if (interaction.isButton()) {
+    if (interaction.customId.startsWith("ticket_")) {
+      await handleTicketButton(interaction, {
+        staffRoleId: ticketStaffRoleId || null,
+        ticketCategoryId: ticketCategoryId || null,
+      });
+    }
+    return;
+  }
+
   if (!interaction.isChatInputCommand()) return;
   const command = client.commands.get(interaction.commandName);
   if (!command) return;
