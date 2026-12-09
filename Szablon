@@ -1,0 +1,3 @@
+git add permissions-preset.js index.js
+git commit -m "dodano pierwsze początki strony"
+git push

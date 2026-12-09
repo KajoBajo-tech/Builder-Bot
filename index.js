@@ -7,10 +7,23 @@ const {
   REST,
   Routes,
 } = require("discord.js");
-const { TOKEN, CLIENT_ID } = require("./config.json");
+const {
+  TOKEN,
+  CLIENT_ID,
+  geminiApiKey,
+  aiChannelId,
+} = require("./config.json");
 const { startDashboard } = require("./dashboard/server.js");
+const { createAiHandler } = require("./aiHandler.js");
 
-const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+const client = new Client({
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.MessageContent,
+  ],
+});
+
 startDashboard(client);
 client.commands = new Collection();
 
@@ -25,7 +38,9 @@ const commandsList = [
 const slashData = [];
 for (const cmd of commandsList) {
   if (!cmd?.data?.name || typeof cmd.execute !== "function") {
-    throw new Error("Nieprawidłowa definicja komendy (brak data.name lub execute).");
+    throw new Error(
+      "Nieprawidłowa definicja komendy (brak data.name lub execute).",
+    );
   }
   client.commands.set(cmd.data.name, cmd);
   slashData.push(cmd.data.toJSON());
@@ -61,5 +76,14 @@ client.on("interactionCreate", async (interaction) => {
     else await interaction.reply(msg).catch(() => {});
   }
 });
+
+if (geminiApiKey && aiChannelId) {
+  const handleAiMessage = createAiHandler(geminiApiKey, aiChannelId);
+  client.on(Events.MessageCreate, handleAiMessage);
+} else {
+  console.warn(
+    "⚠️ Brak geminiApiKey lub aiChannelId w config.json — kanał AI wyłączony.",
+  );
+}
 
 client.login(TOKEN);

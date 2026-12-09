@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101114" />
+    <title>Orbit — panel serwera</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#overview" aria-label="Orbit, strona główna"
+          ><span class="brand-icon">o<span>·</span></span
+          ><span class="brand-name"
+            >orbit<span class="brand-dot">.</span></span
+          ></a
+        >
+        <div class="workspace-label">TWÓJ WORKSPACE</div>
+        <button class="server-select" id="server-select">
+          <span class="server-icon" id="server-initial">N</span
+          ><span class="server-copy"
+            ><b id="server-name">Nexus Community</b
+            ><small>Panel serwera</small></span
+          ><span class="chevron">⌄</span>
+        </button>
+        <div class="nav-label">PANEL</div>
+        <nav class="main-nav" id="navigation">
+          <button class="nav-item active" data-view="overview">
+            <span class="nav-icon">◫</span>Przegląd
+          </button>
+          <div class="nav-label nav-group-label">KONFIGURACJA</div>
+          <button class="nav-item" data-view="welcome">
+            <span class="nav-icon">✳</span>Powitania
+            <span class="nav-tag">NEW</span>
+          </button>
+          <button class="nav-item" data-view="reaction">
+            <span class="nav-icon">⊞</span>Role z reakcji
+          </button>
+          <button class="nav-item" data-view="automod">
+            <span class="nav-icon">⛨</span>AutoMod
+          </button>
+          <button class="nav-item" data-view="logs">
+            <span class="nav-icon">≋</span>Logi
+          </button>
+          <button class="nav-item" data-view="commands">
+            <span class="nav-icon">⌘</span>Komendy
+          </button>
+          <button class="nav-item" data-view="channels">
+            <span class="nav-icon">▤</span>Kanały i role
+          </button>
+          <div class="nav-spacer"></div>
+          <button class="nav-item" data-view="settings">
+            <span class="nav-icon">⚙</span>Ustawienia bota
+          </button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="mini-bot">
+            <img src="/mascot.png" alt="Maskotka bota" /><span
+              class="online-dot"
+            ></span>
+          </div>
+          <div class="bot-copy">
+            <b>Orbit Bot</b><small><i></i> Gotowy do działania</small>
+          </div>
+          <button class="more-button" aria-label="Więcej opcji">···</button>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div class="breadcrumbs">
+            <span>Serwery</span><span class="crumb-slash">/</span
+            ><b id="crumb-title">Przegląd</b>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-button" id="help-button" aria-label="Pomoc">
+              ?</button
+            ><button class="profile-button">
+              <span class="profile-avatar">K</span
+              ><span class="profile-name">Kacper</span
+              ><span class="chevron">⌄</span>
+            </button>
+          </div>
+        </header>
+        <div class="content-wrap">
+          <section class="page-heading">
+            <div>
+              <div class="eyebrow">
+                <span class="live-dot"></span> TWÓJ SERWER, JEDEN PANEL
+              </div>
+              <h1 id="page-title">Cześć, Kacper <span class="wave">✳</span></h1>
+              <p id="page-subtitle">
+                Wszystko, czego potrzebuje Twój serwer — w jednym miejscu.
+              </p>
+            </div>
+            <button class="button button-secondary" id="refresh-button">
+              <span>↻</span> Odśwież
+            </button>
+          </section>
+          <div class="notice" id="status-banner">
+            <span class="notice-icon">✳</span
+            ><span
+              ><b>Panel demo</b
+              ><span id="status-text">
+                Łączę z botem i wczytuję serwery...</span
+              ></span
+            ><button
+              class="notice-close"
+              id="notice-close"
+              aria-label="Zamknij"
+            >
+              ×
+            </button>
+          </div>
+
+          <section class="stats-grid" aria-label="Statystyki serwera">
+            <article class="stat-card">
+              <div class="stat-top">
+                <span>UŻYTKOWNICY</span><span class="stat-icon blue">♙</span>
+              </div>
+              <div class="stat-value" id="member-count">—</div>
+              <div class="stat-foot">
+                <span class="stat-caption">członków serwera</span
+                ><span class="stat-foot-dot">•</span
+                ><span class="muted">wszyscy</span>
+              </div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top">
+                <span>KANAŁY</span><span class="stat-icon violet">▤</span>
+              </div>
+              <div class="stat-value" id="channel-count">—</div>
+              <div class="stat-foot">
+                <span class="tiny-channel">#</span
+                ><span class="stat-caption">kanałów tekstowych</span>
+              </div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top">
+                <span>ROLE</span><span class="stat-icon amber">♙</span>
+              </div>
+              <div class="stat-value" id="role-count">—</div>
+              <div class="stat-foot">
+                <span class="tiny-roles">◉</span
+                ><span class="stat-caption">ról na serwerze</span>
+              </div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top">
+                <span>BOT</span><span class="stat-icon green">⌁</span>
+              </div>
+              <div class="stat-value online-value" id="bot-status">
+                Sprawdzam…
+              </div>
+              <div class="stat-foot">
+                <span class="online-dot small"></span
+                ><span class="stat-caption" id="bot-caption">Orbit Bot</span>
+              </div>
+            </article>
+          </section>
+
+          <div class="dashboard-grid">
+            <div class="main-column">
+              <section class="card setup-card">
+                <div class="section-title-row">
+                  <div>
+                    <div class="section-kicker">DOBRY START</div>
+                    <h2>Skonfiguruj serwer po swojemu</h2>
+                  </div>
+                  <span class="progress-pill"
+                    ><span id="progress-count">2</span> / 4 ukończone</span
+                  >
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <div class="setup-list" id="setup-list">
+                  <button class="setup-row done" data-open="settings">
+                    <span class="setup-check">✓</span
+                    ><span class="setup-copy"
+                      ><b>Połącz bota z serwerem</b
+                      ><small
+                        >Bot jest już podłączony. Świetna robota!</small
+                      ></span
+                    ><span class="setup-arrow">↗</span>
+                  </button>
+                  <button class="setup-row done" data-open="channels">
+                    <span class="setup-check">✓</span
+                    ><span class="setup-copy"
+                      ><b>Sprawdź kanały i role</b
+                      ><small>Podglądaj serwer w jednym miejscu.</small></span
+                    ><span class="setup-arrow">↗</span>
+                  </button>
+                  <button class="setup-row" data-open="welcome">
+                    <span class="setup-check">3</span
+                    ><span class="setup-copy"
+                      ><b>Ustaw wiadomość powitalną</b
+                      ><small
+                        >Przywitaj nowych członków po swojemu.</small
+                      ></span
+                    ><span class="setup-arrow">↗</span>
+                  </button>
+                  <button class="setup-row" data-open="automod">
+                    <span class="setup-check">4</span
+                    ><span class="setup-copy"
+                      ><b>Włącz AutoMod</b
+                      ><small>Chroń czat przed spamem i linkami.</small></span
+                    ><span class="setup-arrow">↗</span>
+                  </button>
+                </div>
+              </section>
+
+              <section class="card activity-card">
+                <div class="section-title-row">
+                  <div>
+                    <div class="section-kicker">SERWER W PIGUŁCE</div>
+                    <h2>Ostatnia aktywność</h2>
+                  </div>
+                  <button class="text-button" data-open="logs">
+                    Zobacz logi <span>↗</span>
+                  </button>
+                </div>
+                <div class="activity-list">
+                  <div class="activity-item">
+                    <span class="activity-icon joined">＋</span>
+                    <div class="activity-copy">
+                      <b>Serwer gotowy na nowe znajomości</b
+                      ><small
+                        >Bot czeka na konfigurację kolejnych funkcji</small
+                      >
+                    </div>
+                    <span class="activity-time">przed chwilą</span>
+                  </div>
+                  <div class="activity-item">
+                    <span class="activity-icon role">✳</span>
+                    <div class="activity-copy">
+                      <b>Role w jednym miejscu</b
+                      ><small>Podglądaj role i kanały z poziomu panelu</small>
+                    </div>
+                    <span class="activity-time">dzisiaj</span>
+                  </div>
+                  <div class="activity-item">
+                    <span class="activity-icon bot">⌁</span>
+                    <div class="activity-copy">
+                      <b>Orbit Bot jest online</b
+                      ><small>Połączenie z Discordem działa poprawnie</small>
+                    </div>
+                    <span class="activity-time">teraz</span>
+                  </div>
+                </div>
+              </section>
+            </div>
+            <aside class="right-column">
+              <section class="card quick-card">
+                <div class="section-title-row">
+                  <div>
+                    <div class="section-kicker">POD RĘKĄ</div>
+                    <h2>Szybki dostęp</h2>
+                  </div>
+                  <span class="sparkle">✳</span>
+                </div>
+                <div class="quick-links">
+                  <button class="quick-link" data-open="welcome">
+                    <span class="quick-icon q-welcome">✳</span
+                    ><span
+                      ><b>Wiadomość powitalna</b
+                      ><small>Przywitaj każdego nowego członka</small></span
+                    ><span class="quick-chevron">›</span></button
+                  ><button class="quick-link" data-open="reaction">
+                    <span class="quick-icon q-role">⊞</span
+                    ><span
+                      ><b>Role z reakcji</b
+                      ><small>Pozwól użytkownikom wybrać role</small></span
+                    ><span class="quick-chevron">›</span></button
+                  ><button class="quick-link" data-open="automod">
+                    <span class="quick-icon q-mod">⛨</span
+                    ><span
+                      ><b>AutoMod</b
+                      ><small>Ustaw zasady bezpieczeństwa</small></span
+                    ><span class="quick-chevron">›</span></button
+                  ><button class="quick-link" data-open="logs">
+                    <span class="quick-icon q-logs">≋</span
+                    ><span
+                      ><b>Kanał logów</b
+                      ><small>Miej ważne zdarzenia pod kontrolą</small></span
+                    ><span class="quick-chevron">›</span>
+                  </button>
+                </div>
+              </section>
+              <section class="mascot-card">
+                <div class="mascot-orbit orbit-one"></div>
+                <div class="mascot-orbit orbit-two"></div>
+                <div class="mascot-copy">
+                  <span class="mascot-label">MAŁY POMOCNIK</span>
+                  <h2>Hej, tu<br />Orbit!</h2>
+                  <p>Pomogę Ci ogarnąć serwer — kliknij, co chcesz ustawić.</p>
+                  <button class="mascot-link" data-open="welcome">
+                    Pokaż, co potrafię <span>↗</span>
+                  </button>
+                </div>
+                <img
+                  class="mascot-img"
+                  src="/mascot.png"
+                  alt="Maskotka Orbit"
+                />
+              </section>
+              <section class="tip-card">
+                <span class="tip-icon">✦</span>
+                <div>
+                  <b>Wskazówka</b>
+                  <p>
+                    Ustaw role z reakcji, żeby członkowie mogli sami wybrać
+                    swoje kolory i zainteresowania.
+                  </p>
+                  <button class="text-button" data-open="reaction">
+                    Skonfiguruj role <span>→</span>
+                  </button>
+                </div>
+              </section>
+            </aside>
+          </div>
+          <footer class="footer">
+            <span
+              >orbit<span class="brand-dot">.</span>
+              <span>Panel bota dla Twojej społeczności.</span></span
+            ><span
+              ><span class="online-dot small"></span> Twoje ustawienia zapisują
+              się automatycznie</span
+            >
+          </footer>
+        </div>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <dialog class="modal" id="modal">
+      <div class="modal-head">
+        <div>
+          <span class="section-kicker">USTAWIENIA SERWERA</span>
+          <h2 id="modal-title">Konfiguracja</h2>
+        </div>
+        <button
+          class="icon-button modal-close"
+          id="modal-close"
+          aria-label="Zamknij"
+        >
+          ×
+        </button>
+      </div>
+      <div id="modal-body"></div>
+    </dialog>
+    <script src="/app.js"></script>
+  </body>
+</html>
