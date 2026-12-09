@@ -8,8 +8,10 @@ const {
   Routes,
 } = require("discord.js");
 const { TOKEN, CLIENT_ID } = require("./config.json");
+const { startDashboard } = require("./dashboard/server.js");
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+startDashboard(client);
 client.commands = new Collection();
 
 const commandsList = [
