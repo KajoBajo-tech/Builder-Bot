@@ -6,19 +6,21 @@ const {
 } = require("discord.js");
 const {
   createTicketPanelEmbed,
-  createTicketPanelRow,
+  createTicketPanelComponents,
 } = require("./ticketHandler.js");
 
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("ticket-panel")
-    .setDescription("Wysyła panel do otwierania ticketów")
+    .setDescription("Wysyła panel z wyborem tematu do otwierania ticketów")
     .addChannelOption((opt) =>
       opt
         .setName("kanal")
-        .setDescription("Kanał, na którym ma pojawić się panel (domyślnie obecny)")
+        .setDescription(
+          "Kanał, na którym ma pojawić się panel (domyślnie obecny)",
+        )
         .addChannelTypes(ChannelType.GuildText)
-        .setRequired(false)
+        .setRequired(false),
     )
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels),
 
@@ -35,7 +37,7 @@ module.exports = {
 
     await targetChannel.send({
       embeds: [createTicketPanelEmbed(interaction.guild)],
-      components: [createTicketPanelRow()],
+      components: createTicketPanelComponents(),
     });
 
     return interaction.reply({

@@ -14,10 +14,11 @@ const {
   aiChannelId,
   ticketStaffRoleId,
   ticketCategoryId,
+  logsChannelId,
 } = require("./config.json");
 const { startDashboard } = require("./dashboard/server.js");
 const { createAiHandler } = require("./aiHandler.js");
-const { handleTicketButton } = require("./ticketHandler.js");
+const { handleTicketInteraction } = require("./ticketHandler.js");
 
 const client = new Client({
   intents: [
@@ -37,6 +38,7 @@ const commandsList = [
   require("./delete-roles.js"),
   require("./permissions-preset.js"),
   require("./ticket-panel.js"),
+  require("./log-channel.js"),
 ];
 
 const slashData = [];
@@ -63,11 +65,16 @@ client.once(Events.ClientReady, async () => {
 });
 
 client.on("interactionCreate", async (interaction) => {
-  if (interaction.isButton()) {
+  if (
+    interaction.isButton() ||
+    interaction.isStringSelectMenu() ||
+    interaction.isModalSubmit()
+  ) {
     if (interaction.customId.startsWith("ticket_")) {
-      await handleTicketButton(interaction, {
+      await handleTicketInteraction(interaction, {
         staffRoleId: ticketStaffRoleId || null,
         ticketCategoryId: ticketCategoryId || null,
+        logsChannelId: logsChannelId || null,
       });
     }
     return;
