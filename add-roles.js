@@ -8,8 +8,12 @@ function parseList(input) {
 function parseColors(input) {
     if (!input) return [];
     return input.split(/[\s,\n]+/).map(c => c.trim()).filter(c => c.length > 0).map(c => {
-        let hex = c.startsWith('#') ? c : `#${c}`;
-        return /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(hex) ? hex : null;
+        const hex = c.startsWith('#') ? c : `#${c}`;
+        if (/^#[A-Fa-f0-9]{6}$/.test(hex)) return hex;
+        if (/^#[A-Fa-f0-9]{3}$/.test(hex)) {
+            return `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}`;
+        }
+        return null;
     });
 }
 

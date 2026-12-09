@@ -37,35 +37,53 @@ module.exports = {
 
             const embed = createDeleteEmbed(interaction, deletedCount, [], true, safeChannel);
             await interaction.editReply({ embeds: [embed] });
-            setTimeout(() => interaction.channel?.delete().catch(() => {}), 2000);
+            if (!safeChannel || safeChannel.id !== interaction.channelId) {
+                setTimeout(() => interaction.channel?.delete().catch(() => {}), 2000);
+            }
             return;
         }
 
         if (!input) return interaction.editReply('❌ Podaj listę kanałów LUB wybierz opcję `wszystkie: Tak`!');
 
-        const targets = parseList(input).map(n => n.toLowerCase().replace(/\s+/g, '-'));
+        const targets = parseList(input);
         const allChannels = await interaction.guild.channels.fetch();
         const deleted = [], failed = [];
+        let deleteCurrentLater = false;
 
-        for (const target of targets) {
-            const found = allChannels.find(ch => ch && (ch.id === target || ch.name.toLowerCase() === target));
+        for (const rawTarget of targets) {
+            const cleanId = rawTarget.replace(/[<#>]/g, '').trim();
+            const lowerTarget = rawTarget.toLowerCase();
+            const slugTarget = lowerTarget.replace(/\s+/g, '-');
+            const found = allChannels.find(ch => ch && (
+                ch.id === cleanId ||
+                ch.name.toLowerCase() === lowerTarget ||
+                ch.name.toLowerCase() === slugTarget
+            ));
             if (found) {
                 if (safeChannel && found.id === safeChannel.id) {
                     failed.push(`${found.name} (chroniony)`);
                     continue;
                 }
+                if (found.id === interaction.channelId) {
+                    deleteCurrentLater = true;
+                    deleted.push(found.name);
+                    continue;
+                }
                 try {
                     await found.delete();
-                    deleted.push(target);
+                    deleted.push(found.name);
                 } catch {
-                    failed.push(target);
+                    failed.push(rawTarget);
                 }
             } else {
-                failed.push(target);
+                failed.push(rawTarget);
             }
         }
 
         const embed = createDeleteEmbed(interaction, deleted, failed, false, safeChannel);
-        return interaction.editReply({ embeds: [embed] });
+        await interaction.editReply({ embeds: [embed] }).catch(() => {});
+        if (deleteCurrentLater) {
+            setTimeout(() => interaction.channel?.delete().catch(() => {}), 2000);
+        }
     }
 };

@@ -7,6 +7,10 @@ const COLORS = {
     PURPLE:  0x5865F2
 };
 
+function truncateField(text, max = 1024) {
+    return text.length > max ? text.slice(0, max - 3) + '...' : text;
+}
+
 function createChannelsEmbed(interaction, created, failed, category, isVoice) {
     const icon = isVoice ? '🔊' : '#';
     const typeLabel = isVoice ? 'Głosowe' : 'Tekstowe';
@@ -28,11 +32,11 @@ function createChannelsEmbed(interaction, created, failed, category, isVoice) {
 
     if (created.length > 0) {
         const channelList = created.map(n => `• ${icon} **${n}**`).join('\n');
-        embed.addFields({ name: '✅ Utworzone Kanały', value: channelList.length > 1024 ? channelList.slice(0, 1020) + '...' : channelList });
+        embed.addFields({ name: '✅ Utworzone Kanały', value: truncateField(channelList) });
     }
 
     if (failed.length > 0) {
-        embed.addFields({ name: '⚠️ Błędy', value: failed.map(f => `• \`${f}\``).join('\n') });
+        embed.addFields({ name: '⚠️ Błędy', value: truncateField(failed.map(f => `• \`${f}\``).join('\n')) });
     }
 
     return embed;
@@ -54,17 +58,17 @@ function createRolesEmbed(interaction, created, failed) {
 
     if (created.length > 0) {
         const roleList = created.map(r => `• **${r.name}** — Kolor: \`${r.color}\``).join('\n');
-        embed.addFields({ name: '✅ Lista Utworzonych Ról', value: roleList.length > 1024 ? roleList.slice(0, 1020) + '...' : roleList });
+        embed.addFields({ name: '✅ Lista Utworzonych Ról', value: truncateField(roleList) });
     }
 
     if (failed.length > 0) {
-        embed.addFields({ name: '⚠️ Błędy', value: failed.map(f => `• \`${f}\``).join('\n') });
+        embed.addFields({ name: '⚠️ Błędy', value: truncateField(failed.map(f => `• \`${f}\``).join('\n')) });
     }
 
     return embed;
 }
 
-function createDeleteEmbed(interaction, deleted, failed, isAll = false) {
+function createDeleteEmbed(interaction, deleted, failed, isAll = false, safeChannel = null) {
     const embed = new EmbedBuilder()
         .setTitle(isAll ? '💥 Masowe Usuwanie Kanałów' : '🗑️ Usunięto Kanały')
         .setColor(COLORS.ERROR)
@@ -75,22 +79,56 @@ function createDeleteEmbed(interaction, deleted, failed, isAll = false) {
         });
 
     if (isAll) {
-        embed.setDescription(`Wyczyszczono **${deleted}** kanałów z serwera! Ten kanał zniknie za 2 sekundy... 💣`);
+        const isCurrentProtected = safeChannel && safeChannel.id === interaction.channelId;
+        const suffix = isCurrentProtected
+            ? ` Kanał ${safeChannel} został pominięty.`
+            : ' Ten kanał zniknie za 2 sekundy... 💣';
+        embed.setDescription(`Wyczyszczono **${deleted}** kanałów z serwera!${suffix}`);
     } else {
         embed.addFields(
             { name: '📊 Usunięto', value: `\`${deleted.length}\` kanałów`, inline: true }
         );
 
         if (deleted.length > 0) {
-            embed.addFields({ name: '✅ Usunięte Kanały', value: deleted.map(d => `• ~~\`${d}\`~~`).join('\n') });
+            embed.addFields({ name: '✅ Usunięte Kanały', value: truncateField(deleted.map(d => `• ~~\`${d}\`~~`).join('\n')) });
         }
 
         if (failed.length > 0) {
-            embed.addFields({ name: '⚠️ Nie znaleziono / Błąd', value: failed.map(f => `• \`${f}\``).join('\n') });
+            embed.addFields({ name: '⚠️ Nie znaleziono / Błąd', value: truncateField(failed.map(f => `• \`${f}\``).join('\n')) });
         }
     }
 
     return embed;
 }
 
-module.exports = { createChannelsEmbed, createRolesEmbed, createDeleteEmbed };
+function createDeleteRolesEmbed(interaction, deleted, failed, isAll = false, safeRole = null) {
+    const embed = new EmbedBuilder()
+        .setTitle(isAll ? '💥 Masowe Usuwanie Ról' : '🗑️ Usunięto Role')
+        .setColor(COLORS.ERROR)
+        .setTimestamp()
+        .setFooter({
+            text: `System Czyszczenia Ról • Wywołano przez ${interaction.user.tag}`,
+            iconURL: interaction.user.displayAvatarURL()
+        });
+
+    if (isAll) {
+        const suffix = safeRole ? ` Pominięto rolę **${safeRole.name}**.` : '';
+        embed.setDescription(`Usunięto **${deleted}** ról z serwera!${suffix}`);
+    } else {
+        embed.addFields(
+            { name: '📊 Usunięto', value: `\`${deleted.length}\` ról`, inline: true }
+        );
+
+        if (deleted.length > 0) {
+            embed.addFields({ name: '✅ Usunięte Role', value: truncateField(deleted.map(d => `• ~~\`${d}\`~~`).join('\n')) });
+        }
+
+        if (failed.length > 0) {
+            embed.addFields({ name: '⚠️ Nie znaleziono / Błąd', value: truncateField(failed.map(f => `• \`${f}\``).join('\n')) });
+        }
+    }
+
+    return embed;
+}
+
+module.exports = { createChannelsEmbed, createRolesEmbed, createDeleteEmbed, createDeleteRolesEmbed };
