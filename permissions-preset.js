@@ -1,307 +1,292 @@
 const {
   SlashCommandBuilder,
   PermissionFlagsBits,
-  ChannelType,
-  EmbedBuilder,
   MessageFlags,
-} = require('discord.js');
+  ChannelType,
+} = require("discord.js");
 
-// Gotowe motywy uprawnień
-const PRESETS = {
-  admin_only: {
-    name: '🔒 Nikt oprócz Admina',
-    description: 'Kanał całkowicie ukryty przed zwykłymi członkami i @everyone. Pełny dostęp tylko dla Admina.',
-    apply: (guild, adminRole, memberRole) => [
-      {
-        id: guild.roles.everyone.id,
-        deny: [PermissionFlagsBits.ViewChannel],
-      },
-      {
-        id: memberRole.id,
-        deny: [PermissionFlagsBits.ViewChannel],
-      },
-      {
-        id: adminRole.id,
-        allow: [
-          PermissionFlagsBits.ViewChannel,
-          PermissionFlagsBits.SendMessages,
-          PermissionFlagsBits.ReadMessageHistory,
-          PermissionFlagsBits.ManageMessages,
-          PermissionFlagsBits.ManageChannels,
-          PermissionFlagsBits.Connect,
-          PermissionFlagsBits.Speak,
-        ],
-      },
-    ],
-  },
+module.exports = {
+  data: new SlashCommandBuilder()
+    .setName("permissions-preset")
+    .setDescription(
+      "🎨 Ustawia presety uprawnień na kanałach lub kategorii (bez ukrywania)",
+    )
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
+    .addStringOption((option) =>
+      option
+        .setName("preset")
+        .setDescription("⚙️ Wybierz zestaw uprawnień")
+        .setRequired(true)
+        .addChoices(
+          {
+            name: "🔒 Tylko czytanie (zero pisania, reakcji i wątków)",
+            value: "read_only",
+          },
+          {
+            name: "📢 Ogłoszenia (bez pisania, ale z reakcjami)",
+            value: "announcements",
+          },
+          {
+            name: "💬 Tylko tekst (bez plików, linków i naklejek)",
+            value: "text_only",
+          },
+          {
+            name: "🖼️ Kanał mediów (pisanie + zdjęcia/linki, bez wątków)",
+            value: "media_chat",
+          },
+          {
+            name: "🧵 Tylko wątki (nie można pisać na głównym, tylko w wątkach)",
+            value: "threads_only",
+          },
+          {
+            name: "🔓 Pełny czat (odblokowuje pisanie, reakcje i media)",
+            value: "full_chat",
+          },
+        ),
+    )
+    .addStringOption((option) =>
+      option
+        .setName("tryb")
+        .setDescription("🎯 Kogo mają dotyczyć wybrane role?")
+        .setRequired(true)
+        .addChoices(
+          {
+            name: "✅ Tylko te role mają dostęp (reszta ma blokadę)",
+            value: "only",
+          },
+          {
+            name: "🚫 Wszystkie role oprócz tych (wybrane mają blokadę)",
+            value: "except",
+          },
+        ),
+    )
+    .addRoleOption((option) =>
+      option.setName("rola1").setDescription("🎭 Rola 1").setRequired(true),
+    )
+    .addChannelOption((option) =>
+      option
+        .setName("kategoria")
+        .setDescription(
+          "📁 Cała kategoria (zastosuje do wszystkich kanałów w niej)",
+        )
+        .addChannelTypes(ChannelType.GuildCategory)
+        .setRequired(false),
+    )
+    .addChannelOption((option) =>
+      option
+        .setName("kanal1")
+        .setDescription("📺 Kanał 1 (opcjonalnie)")
+        .setRequired(false),
+    )
+    .addChannelOption((option) =>
+      option
+        .setName("kanal2")
+        .setDescription("📺 Kanał 2 (opcjonalnie)")
+        .setRequired(false),
+    )
+    .addChannelOption((option) =>
+      option
+        .setName("kanal3")
+        .setDescription("📺 Kanał 3 (opcjonalnie)")
+        .setRequired(false),
+    )
+    .addChannelOption((option) =>
+      option
+        .setName("kanal4")
+        .setDescription("📺 Kanał 4 (opcjonalnie)")
+        .setRequired(false),
+    )
+    .addChannelOption((option) =>
+      option
+        .setName("kanal5")
+        .setDescription("📺 Kanał 5 (opcjonalnie)")
+        .setRequired(false),
+    )
+    .addRoleOption((option) =>
+      option
+        .setName("rola2")
+        .setDescription("🎭 Rola 2 (opcjonalnie)")
+        .setRequired(false),
+    )
+    .addRoleOption((option) =>
+      option
+        .setName("rola3")
+        .setDescription("🎭 Rola 3 (opcjonalnie)")
+        .setRequired(false),
+    )
+    .addRoleOption((option) =>
+      option
+        .setName("rola4")
+        .setDescription("🎭 Rola 4 (opcjonalnie)")
+        .setRequired(false),
+    )
+    .addRoleOption((option) =>
+      option
+        .setName("rola5")
+        .setDescription("🎭 Rola 5 (opcjonalnie)")
+        .setRequired(false),
+    ),
 
-  read_only: {
-    name: '📢 Ogłoszenia (Tylko do odczytu)',
-    description: 'Członkowie widzą kanał i historię, ale pisać i zarządzać może tylko Admin.',
-    apply: (guild, adminRole, memberRole) => [
-      {
-        id: guild.roles.everyone.id,
-        deny: [PermissionFlagsBits.ViewChannel],
-      },
-      {
-        id: memberRole.id,
-        allow: [
-          PermissionFlagsBits.ViewChannel,
-          PermissionFlagsBits.ReadMessageHistory,
-        ],
-        deny: [
-          PermissionFlagsBits.SendMessages,
-          PermissionFlagsBits.CreatePublicThreads,
-          PermissionFlagsBits.CreatePrivateThreads,
-          PermissionFlagsBits.AddReactions,
-        ],
-      },
-      {
-        id: adminRole.id,
-        allow: [
-          PermissionFlagsBits.ViewChannel,
-          PermissionFlagsBits.SendMessages,
-          PermissionFlagsBits.ReadMessageHistory,
-          PermissionFlagsBits.ManageMessages,
-          PermissionFlagsBits.MentionEveryone,
-        ],
-      },
-    ],
-  },
+  async execute(interaction) {
+    const preset = interaction.options.getString("preset");
+    const tryb = interaction.options.getString("tryb");
+    const category = interaction.options.getChannel("kategoria");
 
-  public_chat: {
-    name: '💬 Publiczny czat dla członków',
-    description: 'Ukryty przed niezweryfikowanymi (@everyone), otwarty do rozmów dla zwykłych członków i Admina.',
-    apply: (guild, adminRole, memberRole) => [
-      {
-        id: guild.roles.everyone.id,
-        deny: [PermissionFlagsBits.ViewChannel],
-      },
-      {
-        id: memberRole.id,
-        allow: [
-          PermissionFlagsBits.ViewChannel,
-          PermissionFlagsBits.SendMessages,
-          PermissionFlagsBits.ReadMessageHistory,
-          PermissionFlagsBits.AttachFiles,
-          PermissionFlagsBits.EmbedLinks,
-          PermissionFlagsBits.AddReactions,
-          PermissionFlagsBits.Connect,
-          PermissionFlagsBits.Speak,
-        ],
-        deny: [
-          PermissionFlagsBits.MentionEveryone,
-          PermissionFlagsBits.ManageMessages,
-        ],
-      },
-      {
-        id: adminRole.id,
-        allow: [
-          PermissionFlagsBits.ViewChannel,
-          PermissionFlagsBits.SendMessages,
-          PermissionFlagsBits.ReadMessageHistory,
-          PermissionFlagsBits.ManageMessages,
-          PermissionFlagsBits.ManageChannels,
-          PermissionFlagsBits.Connect,
-          PermissionFlagsBits.Speak,
-        ],
-      },
-    ],
-  },
+    // Zbieramy wybrane role i usuwamy duplikaty
+    const rawRoles = [
+      interaction.options.getRole("rola1"),
+      interaction.options.getRole("rola2"),
+      interaction.options.getRole("rola3"),
+      interaction.options.getRole("rola4"),
+      interaction.options.getRole("rola5"),
+    ].filter(Boolean);
 
-  tickets_archive: {
-    name: '📁 Archiwum / Zamknięty ticket',
-    description: 'Nikt nie może pisać. Widoczne tylko dla Admina (członkowie tracą podgląd).',
-    apply: (guild, adminRole, memberRole) => [
-      {
-        id: guild.roles.everyone.id,
-        deny: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages],
-      },
-      {
-        id: memberRole.id,
-        deny: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages],
-      },
-      {
-        id: adminRole.id,
-        allow: [
-          PermissionFlagsBits.ViewChannel,
-          PermissionFlagsBits.ReadMessageHistory,
-        ],
-        deny: [PermissionFlagsBits.SendMessages],
-      },
-    ],
-  },
+    const targetRoles = [...new Map(rawRoles.map((r) => [r.id, r])).values()];
 
-  media_only: {
-    name: '🖼️ Galeria / Tylko zdjęcia i pliki',
-    description: 'Członkowie mogą wysyłać załączniki, ale bez pingowania i wątków. Admin ma pełną kontrolę.',
-    apply: (guild, adminRole, memberRole) => [
-      {
-        id: guild.roles.everyone.id,
-        deny: [PermissionFlagsBits.ViewChannel],
-      },
-      {
-        id: memberRole.id,
-        allow: [
-          PermissionFlagsBits.ViewChannel,
-          PermissionFlagsBits.SendMessages,
-          PermissionFlagsBits.AttachFiles,
-          PermissionFlagsBits.EmbedLinks,
-          PermissionFlagsBits.ReadMessageHistory,
-          PermissionFlagsBits.AddReactions,
-        ],
-        deny: [
-          PermissionFlagsBits.MentionEveryone,
-          PermissionFlagsBits.CreatePublicThreads,
-          PermissionFlagsBits.CreatePrivateThreads,
-        ],
-      },
-      {
-        id: adminRole.id,
-        allow: [
-          PermissionFlagsBits.ViewChannel,
-          PermissionFlagsBits.SendMessages,
-          PermissionFlagsBits.ManageMessages,
-          PermissionFlagsBits.ReadMessageHistory,
-        ],
-      },
-    ],
-  },
-};
+    // Zbieramy pojedyncze kanały (jeśli ktoś wrzuci kategorię w kanal1..5, też ją obsłuży)
+    const rawChannels = [
+      interaction.options.getChannel("kanal1"),
+      interaction.options.getChannel("kanal2"),
+      interaction.options.getChannel("kanal3"),
+      interaction.options.getChannel("kanal4"),
+      interaction.options.getChannel("kanal5"),
+    ].filter(Boolean);
 
-// Definicja komendy slash
-const commandData = new SlashCommandBuilder()
-  .setName('szablon-uprawnien')
-  .setDescription('Ustawia gotowy szablon uprawnień na kanale lub całej kategorii')
-  .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
-  .addStringOption((option) =>
-    option
-      .setName('motyw')
-      .setDescription('Wybierz szablon uprawnień')
-      .setRequired(true)
-      .addChoices(
-        { name: '🔒 Nikt oprócz Admina', value: 'admin_only' },
-        { name: '📢 Ogłoszenia (Tylko do odczytu)', value: 'read_only' },
-        { name: '💬 Publiczny czat dla członków', value: 'public_chat' },
-        { name: '📁 Archiwum / Zamknięty ticket', value: 'tickets_archive' },
-        { name: '🖼️ Galeria / Tylko zdjęcia i pliki', value: 'media_only' }
-      )
-  )
-  .addRoleOption((option) =>
-    option
-      .setName('rola_admin')
-      .setDescription('Wskaż rolę Administratora / Staffu')
-      .setRequired(true)
-  )
-  .addRoleOption((option) =>
-    option
-      .setName('rola_czlonek')
-      .setDescription('Wskaż rolę zwykłego członka serwera')
-      .setRequired(true)
-  )
-  .addChannelOption((option) =>
-    option
-      .setName('kanal')
-      .setDescription('Kanał lub kategoria do ustawienia (domyślnie obecny kanał)')
-      .addChannelTypes(
-        ChannelType.GuildText,
-        ChannelType.GuildVoice,
-        ChannelType.GuildCategory,
-        ChannelType.GuildAnnouncement,
-        ChannelType.GuildForum
-      )
-      .setRequired(false)
-  )
-  .addBooleanOption((option) =>
-    option
-      .setName('synchronizuj_kategorie')
-      .setDescription('Jeśli wybrałeś kategorię: czy zsynchronizować wszystkie kanały w środku?')
-      .setRequired(false)
-  );
+    const supportedChildTypes = new Set([
+      ChannelType.GuildText,
+      ChannelType.GuildAnnouncement,
+      ChannelType.GuildForum,
+    ]);
 
-// Obsługa wykonania komendy
-async function handlePresetCommand(interaction) {
-  if (!interaction.isChatInputCommand()) return;
-  if (interaction.commandName !== 'szablon-uprawnien') return;
-  if (!interaction.guild) {
-    return interaction.reply({ content: '❌ Ta komenda działa tylko na serwerze.', flags: MessageFlags.Ephemeral });
-  }
+    const resolvedChannelsMap = new Map();
 
-  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-
-  try {
-    const presetKey = interaction.options.getString('motyw', true);
-    const adminRole = interaction.options.getRole('rola_admin', true);
-    const memberRole = interaction.options.getRole('rola_czlonek', true);
-    const targetChannel = interaction.options.getChannel('kanal') || interaction.channel;
-    const syncChildren = interaction.options.getBoolean('synchronizuj_kategorie') ?? true;
-
-    const preset = PRESETS[presetKey];
-    if (!preset) {
-      return interaction.editReply('❌ Nie znaleziono wybranego motywu uprawnień.');
-    }
-
-    // Sprawdzenie uprawnień bota
-    const botMember = interaction.guild.members.me;
-    if (!botMember.permissionsIn(targetChannel).has(PermissionFlagsBits.ManageRoles)) {
-      return interaction.editReply(
-        '❌ Bot nie ma uprawnienia **Zarządzanie uprawnieniami / rolami** na tym kanale lub jego rola jest za nisko.'
-      );
-    }
-
-    const overwrites = preset.apply(interaction.guild, adminRole, memberRole);
-
-    // Ustawienie nadpisań na wybranym kanale / kategorii
-    await targetChannel.permissionOverwrites.set(overwrites);
-
-    let syncedCount = 0;
-    if (targetChannel.type === ChannelType.GuildCategory && syncChildren) {
+    // Jeśli wybrano kategorię, pobieramy wszystkie kanały podległe z tej kategorii
+    if (category) {
       const children = interaction.guild.channels.cache.filter(
-        (ch) => ch.parentId === targetChannel.id
+        (ch) => ch.parentId === category.id && supportedChildTypes.has(ch.type),
       );
-      for (const [, child] of children) {
-        try {
-          await child.lockPermissions();
-          syncedCount++;
-        } catch {
-          // Pominięto kanał bez uprawnień do synchronizacji
-        }
+      for (const [, ch] of children) {
+        resolvedChannelsMap.set(ch.id, ch);
       }
     }
 
-    const embed = new EmbedBuilder()
-      .setColor(0x5865f2)
-      .setTitle('✅ Zastosowano szablon uprawnień')
-      .addFields(
-        { name: 'Motyw', value: preset.name, inline: true },
-        { name: 'Cel', value: `${targetChannel}`, inline: true },
-        { name: 'Rola Admina', value: `${adminRole}`, inline: true },
-        { name: 'Rola Członka', value: `${memberRole}`, inline: true },
-        { name: 'Opis działania', value: preset.description, inline: false }
-      )
-      .setTimestamp();
+    // Dodajemy pojedyncze wskazane kanały (lub rozwijamy kategorię, jeśli podano ją w polu kanału)
+    for (const ch of rawChannels) {
+      if (ch.type === ChannelType.GuildCategory) {
+        const children = interaction.guild.channels.cache.filter(
+          (child) =>
+            child.parentId === ch.id && supportedChildTypes.has(child.type),
+        );
+        for (const [, child] of children) {
+          resolvedChannelsMap.set(child.id, child);
+        }
+      } else if (supportedChildTypes.has(ch.type)) {
+        resolvedChannelsMap.set(ch.id, ch);
+      }
+    }
 
-    if (targetChannel.type === ChannelType.GuildCategory && syncChildren) {
-      embed.addFields({
-        name: 'Synchronizacja kategorii',
-        value: `Zsynchronizowano kanały wewnątrz kategorii: **${syncedCount}**`,
-        inline: false,
+    const targetChannels = [...resolvedChannelsMap.values()];
+
+    if (targetChannels.length === 0) {
+      return interaction.reply({
+        content:
+          "❌ Wybierz przynajmniej **kategorię** albo **jeden kanał** (tekstowy, ogłoszeniowy lub forum)!",
+        flags: MessageFlags.Ephemeral,
       });
     }
 
-    await interaction.editReply({ embeds: [embed] });
-  } catch (error) {
-    console.error('Błąd w /szablon-uprawnien:', error);
-    await interaction.editReply(
-      '❌ Wystąpił błąd podczas ustawiania uprawnień. Upewnij się, że rola bota jest wyżej niż role, które ustawiasz.'
-    );
-  }
-}
+    // Presety uprawnień (bez ViewChannel, więc widoczność kanałów zostaje nienaruszona)
+    const presetPermissions = {
+      read_only: [
+        PermissionFlagsBits.SendMessages,
+        PermissionFlagsBits.SendMessagesInThreads,
+        PermissionFlagsBits.CreatePublicThreads,
+        PermissionFlagsBits.CreatePrivateThreads,
+        PermissionFlagsBits.AddReactions,
+      ],
+      announcements: [
+        PermissionFlagsBits.SendMessages,
+        PermissionFlagsBits.SendMessagesInThreads,
+        PermissionFlagsBits.CreatePublicThreads,
+        PermissionFlagsBits.CreatePrivateThreads,
+      ],
+      text_only: [
+        PermissionFlagsBits.AttachFiles,
+        PermissionFlagsBits.EmbedLinks,
+        PermissionFlagsBits.UseExternalStickers,
+      ],
+      media_chat: [
+        PermissionFlagsBits.SendMessages,
+        PermissionFlagsBits.AttachFiles,
+        PermissionFlagsBits.EmbedLinks,
+        PermissionFlagsBits.AddReactions,
+      ],
+      threads_only: [PermissionFlagsBits.SendMessages],
+      full_chat: [
+        PermissionFlagsBits.SendMessages,
+        PermissionFlagsBits.SendMessagesInThreads,
+        PermissionFlagsBits.AddReactions,
+        PermissionFlagsBits.AttachFiles,
+        PermissionFlagsBits.EmbedLinks,
+      ],
+    };
 
-module.exports = {
-  PRESETS,
-  data: commandData,
-  execute: handlePresetCommand,
-  commandData,
-  handlePresetCommand,
+    const permsList = presetPermissions[preset];
+    const allowObj = {};
+    const denyObj = {};
+
+    for (const perm of permsList) {
+      allowObj[perm] = true;
+      denyObj[perm] = false;
+    }
+
+    if (preset === "threads_only") {
+      allowObj[PermissionFlagsBits.SendMessagesInThreads] = true;
+      allowObj[PermissionFlagsBits.CreatePublicThreads] = true;
+    }
+
+    try {
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
+      const everyoneRole = interaction.guild.roles.everyone;
+      let updatedCount = 0;
+
+      for (const channel of targetChannels) {
+        if (tryb === "only") {
+          await channel.permissionOverwrites.edit(everyoneRole, denyObj);
+          for (const role of targetRoles) {
+            await channel.permissionOverwrites.edit(role, allowObj);
+          }
+        } else {
+          await channel.permissionOverwrites.edit(everyoneRole, allowObj);
+          for (const role of targetRoles) {
+            await channel.permissionOverwrites.edit(role, denyObj);
+          }
+        }
+        updatedCount++;
+      }
+
+      const roleList = targetRoles.map((r) => `<@&${r.id}>`).join(", ");
+      const channelList = targetChannels.map((c) => `<#${c.id}>`).join(", ");
+      const modeText =
+        tryb === "only"
+          ? "✅ **Tylko te role** mają dostęp"
+          : "🚫 **Wszystkie role oprócz tych** mają dostęp";
+
+      await interaction.editReply({
+        content:
+          `🎉 **Gotowe!** Zaktualizowano uprawnienia na **${updatedCount}** kanałach *(żaden nie został ukryty)*.\n\n` +
+          `• **Kategoria:** ${category ? `\`${category.name}\`` : "brak"}\n` +
+          `• **Kanały:** ${channelList}\n` +
+          `• **Tryb:** ${modeText}\n` +
+          `• **Role (${targetRoles.length}):** ${roleList}`,
+      });
+    } catch (error) {
+      console.error(error);
+      await interaction.editReply({
+        content:
+          "❌ Błąd podczas zmiany uprawnień. Upewnij się, że rola **Camo** ma uprawnienie **Manage Channels** i stoi wyżej niż edytowane role!",
+      });
+    }
+  },
 };
