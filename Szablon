@@ -1,3 +1,3 @@
 git add permissions-preset.js index.js
-git commit -m "Próba uruchomienia AI"
+git commit -m "strona internetowa-początki"
 git push

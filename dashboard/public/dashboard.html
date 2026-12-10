@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#30363b" />
+    <title>Camoli — Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css?v=4" />
+  </head>
+  <body class="dashboard-body">
+    <header class="landing-nav dash-nav">
+      <a class="landing-brand" href="/pl/home">
+        <span class="brand-icon">o<span>·</span></span>
+        <span class="brand-name">camoli<span class="brand-dot">.</span></span>
+      </a>
+      <div class="dash-nav-meta">
+        <span class="dash-badge" id="guild-label">Panel</span>
+        <button class="dash-btn dash-btn-ghost" type="button" id="logout-btn">
+          Wyloguj
+        </button>
+      </div>
+    </header>
+
+    <section class="dash-picker-wrap" id="server-picker" hidden>
+      <div class="dash-picker-head">
+        <div>
+          <span class="section-eyebrow">WYBÓR SERWERA</span>
+          <h1 id="server-picker-title">Wybierz serwer</h1>
+        </div>
+        <button
+          class="dash-btn dash-btn-ghost"
+          type="button"
+          id="refresh-guilds-btn"
+        >
+          ↻ Odśwież listę
+        </button>
+      </div>
+      <div class="dash-picker-grid" id="server-picker-grid"></div>
+    </section>
+
+    <main class="dash-workspace" id="dashboard-workspace" hidden>
+      <aside class="dash-sidebar">
+        <button
+          class="dash-btn dash-btn-ghost dash-back-btn"
+          type="button"
+          id="back-to-picker-btn"
+        >
+          ← Zmiana serwera
+        </button>
+        <nav class="dash-tabs" aria-label="Zakładki serwera">
+          <button
+            class="dash-tab is-active"
+            type="button"
+            data-tab="server-discovery"
+          >
+            Server Discovery
+          </button>
+          <button class="dash-tab" type="button" data-tab="welcome">
+            Powitania
+          </button>
+          <button class="dash-tab" type="button" data-tab="moderation">
+            Moderacja
+          </button>
+          <button class="dash-tab" type="button" data-tab="automod">
+            AutoMod
+          </button>
+          <button class="dash-tab" type="button" data-tab="logs">Logi</button>
+          <button class="dash-tab" type="button" data-tab="reaction-roles">
+            Role z reakcji
+          </button>
+        </nav>
+      </aside>
+
+      <section class="dash-content">
+        <div class="tab-panel dash-card" id="tab-server-discovery">
+          <span class="section-eyebrow">WIDOCZNOŚĆ</span>
+          <h2>Server Discovery</h2>
+          <p>Ustawienia widoczności i opisu serwera.</p>
+        </div>
+        <div class="tab-panel dash-card" id="tab-welcome" hidden>
+          <span class="section-eyebrow">NOWI CZŁONKOWIE</span>
+          <h2>Powitania</h2>
+          <p>Konfiguracja wiadomości powitalnych.</p>
+        </div>
+        <div class="tab-panel dash-card" id="tab-moderation" hidden>
+          <span class="section-eyebrow">PORZĄDEK</span>
+          <h2>Moderacja</h2>
+          <p>Ustawienia moderacji.</p>
+        </div>
+        <div class="tab-panel dash-card" id="tab-automod" hidden>
+          <span class="section-eyebrow">OCHRONA</span>
+          <h2>AutoMod</h2>
+          <p>Filtry antyspamowe i linki.</p>
+        </div>
+        <div class="tab-panel dash-card" id="tab-logs" hidden>
+          <span class="section-eyebrow">HISTORIA</span>
+          <h2>Logi</h2>
+          <p>Kanał logów serwera.</p>
+        </div>
+        <div class="tab-panel dash-card" id="tab-reaction-roles" hidden>
+          <span class="section-eyebrow">SAMOOBSŁUGA</span>
+          <h2>Role z reakcji</h2>
+          <p>Wybór ról przez reakcje.</p>
+        </div>
+      </section>
+    </main>
+
+    <script src="/dashboard.js?v=4"></script>
+  </body>
+</html>
