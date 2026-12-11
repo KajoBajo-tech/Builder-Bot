@@ -31,8 +31,9 @@
         >
       </nav>
       <button class="login-button" type="button" data-login>
-        ☷ <a href="https://oauth2-camoli.onrender.com/auth/discord">Zaloguj przez Discord</a></button
-      ><button class="mobile-menu" aria-label="Otwórz nawigację">☰</button>
+        ☷ Zaloguj przez Discord
+      </button>
+      <button class="mobile-menu" aria-label="Otwórz nawigację">☰</button>
     </header>
     <main id="home">
       <section class="hero">
@@ -242,11 +243,21 @@
       <button class="dialog-ok" data-close>Rozumiem</button>
     </dialog>
     <script>
-      window.CAMOLI_OAUTH_READY =
-        "__ORBIT_OAUTH_READY__" === "true"
-          ? true
-          : window.location.hostname !== "camoli.web.app" &&
-            window.location.hostname !== "camoli.is-a.dev";
+      window.CAMOLI_OAUTH_READY = true;
+      window.CAMOLI_OAUTH_URL =
+        "https://oauth2-camoli.onrender.com/auth/discord";
+
+      document.addEventListener(
+        "click",
+        (event) => {
+          const btn = event.target.closest("[data-login]");
+          if (!btn) return;
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          window.location.href = window.CAMOLI_OAUTH_URL;
+        },
+        true,
+      );
     </script>
     <script src="/home.js"></script>
     <script src="/landing.js?v=4"></script>
