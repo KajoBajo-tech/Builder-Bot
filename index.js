@@ -7,18 +7,49 @@ const {
   REST,
   Routes,
 } = require("discord.js");
-const {
-  TOKEN,
-  CLIENT_ID,
-  geminiApiKey,
-  aiChannelId,
-  ticketStaffRoleId,
-  ticketCategoryId,
-  logsChannelId,
-} = require("./config.json");
+
+let fileConfig = {};
+try {
+  fileConfig = require("./config.json");
+} catch (_) {
+  fileConfig = {};
+}
+
+const TOKEN = process.env.DISCORD_TOKEN || process.env.TOKEN || fileConfig.TOKEN;
+const CLIENT_ID =
+  process.env.DISCORD_CLIENT_ID ||
+  process.env.CLIENT_ID ||
+  fileConfig.CLIENT_ID;
+const geminiApiKey =
+  process.env.GEMINI_API_KEY ||
+  process.env.geminiApiKey ||
+  fileConfig.geminiApiKey;
+const aiChannelId =
+  process.env.AI_CHANNEL_ID ||
+  process.env.aiChannelId ||
+  fileConfig.aiChannelId;
+const ticketStaffRoleId =
+  process.env.TICKET_STAFF_ROLE_ID ||
+  process.env.ticketStaffRoleId ||
+  fileConfig.ticketStaffRoleId;
+const ticketCategoryId =
+  process.env.TICKET_CATEGORY_ID ||
+  process.env.ticketCategoryId ||
+  fileConfig.ticketCategoryId;
+const logsChannelId =
+  process.env.LOGS_CHANNEL_ID ||
+  process.env.logsChannelId ||
+  fileConfig.logsChannelId;
+
 const { startDashboard } = require("./dashboard/server.js");
 const { createAiHandler } = require("./aiHandler.js");
 const { handleTicketInteraction } = require("./ticketHandler.js");
+
+if (!TOKEN || !CLIENT_ID) {
+  throw new Error(
+    "Brak TOKEN lub CLIENT_ID (ustaw zmienne środowiskowe na Renderze albo dodaj config.json lokalnie).",
+  );
+}
 
 const client = new Client({
   intents: [
@@ -103,7 +134,7 @@ if (geminiApiKey && aiChannelId) {
   client.on(Events.MessageCreate, handleAiMessage);
 } else {
   console.warn(
-    "⚠️ Brak geminiApiKey lub aiChannelId w config.json — kanał AI wyłączony.",
+    "⚠️ Brak geminiApiKey lub aiChannelId — kanał AI wyłączony.",
   );
 }
 
