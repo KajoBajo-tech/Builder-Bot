@@ -30,13 +30,25 @@ function safeEqual(a, b) {
   return left.length === right.length && crypto.timingSafeEqual(left, right);
 }
 
-function safeLocalReturn(value) {
-  return typeof value === "string" &&
-    value.startsWith("/") &&
-    !value.startsWith("//") &&
-    !value.includes("\\")
-    ? value
-    : "/";
+function safeRedirectTarget(value, fallback = "/dashboard") {
+  if (typeof value !== "string" || !value.trim()) return fallback;
+  const trimmed = value.trim();
+  if (
+    trimmed.startsWith("/") &&
+    !trimmed.startsWith("//") &&
+    !trimmed.includes("\\")
+  ) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.toString();
+    }
+  } catch {
+    // niepoprawny URL
+  }
+  return fallback;
 }
 
 function privacyPage() {
@@ -83,6 +95,10 @@ function startDashboard(client, port) {
   const discordClientSecret = getCfg("DISCORD_CLIENT_SECRET");
   const discordRedirectUri = getCfg("DISCORD_REDIRECT_URI");
   const sessionSecret = getCfg("SESSION_SECRET");
+  const dashboardRedirectUrl = safeRedirectTarget(
+    getCfg("DASHBOARD_REDIRECT_URL"),
+    "/dashboard",
+  );
   const activePort = port || getCfg("PORT") || 3000;
 
   const app = express();
@@ -167,7 +183,10 @@ function startDashboard(client, port) {
         );
     }
     const state = crypto.randomBytes(32).toString("hex");
-    const returnTo = safeLocalReturn(req.query.returnTo);
+    const returnTo = safeRedirectTarget(
+      req.query.returnTo,
+      dashboardRedirectUrl,
+    );
     const payload = Buffer.from(
       JSON.stringify({
         state,
@@ -293,7 +312,9 @@ function startDashboard(client, port) {
         `${OAUTH_STATE_COOKIE}=; HttpOnly; SameSite=Lax; Path=/auth/discord/callback; Max-Age=0${secureCookies ? "; Secure" : ""}`,
         `orbit_session=${sessionId}.${sessionSignature}; HttpOnly; SameSite=Lax; Path=/; Max-Age=604800${secureCookies ? "; Secure" : ""}`,
       ]);
-      res.redirect(safeLocalReturn(signedState.returnTo));
+      res.redirect(
+        safeRedirectTarget(signedState.returnTo, dashboardRedirectUrl),
+      );
     } catch (error) {
       console.error("Discord OAuth callback failed:", error.message);
       res

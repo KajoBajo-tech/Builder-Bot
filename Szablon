@@ -2,5 +2,5 @@ git remote set-url --add --push origin https://github.com/KajoBajo-tech/Builder-
 git remote set-url --add --push origin https://github.com/KajoBajo-tech/oauth2.git
 git remote -v
 git add .
-git commit -m "poprawki logowania discord"
+git commit -m "Aktualizacja server.js"
 git push
