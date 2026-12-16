@@ -33,7 +33,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   const navLinks = document.querySelector(".landing-links");
   if (mobileMenuBtn && navLinks) {
     mobileMenuBtn.addEventListener("click", () => {
-      navLinks.classList.toggle("is-open");
+      navLinks.classList.toggle("open");
+    });
+    navLinks.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => navLinks.classList.remove("open"));
     });
   }
 
@@ -58,14 +61,17 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // 5. Logowanie przez Discord OAuth2 albo otwarcie modalu, gdy OAuth nie jest jeszcze skonfigurowane
   const loginDialog = document.getElementById("login-dialog");
+  const oauthUrl =
+    window.CAMOLI_OAUTH_URL || "/auth/discord?returnTo=/dashboard";
   document.querySelectorAll("[data-login]").forEach((btn) => {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
       if (isAuthenticated) {
         window.location.href = "/dashboard";
         return;
       }
       if (window.CAMOLI_OAUTH_READY === true) {
-        window.location.href = "/auth/discord?returnTo=/dashboard";
+        window.location.href = oauthUrl;
       } else if (loginDialog?.showModal) {
         loginDialog.showModal();
       }

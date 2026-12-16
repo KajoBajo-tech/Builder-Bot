@@ -245,22 +245,12 @@
     <script>
       window.CAMOLI_OAUTH_READY = true;
       window.CAMOLI_OAUTH_URL =
-        "https://oauth2-camoli.onrender.com/auth/discord";
-
-      document.addEventListener(
-        "click",
-        (event) => {
-          const btn = event.target.closest("[data-login]");
-          if (!btn) return;
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          window.location.href = window.CAMOLI_OAUTH_URL;
-        },
-        true,
-      );
+        window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1"
+          ? "/auth/discord?returnTo=/dashboard"
+          : "https://oauth2-camoli.onrender.com/auth/discord";
     </script>
     <script src="/home.js"></script>
-    <script src="/landing.js?v=4"></script>
     <script type="module" src="/firebase-config.js"></script>
   </body>
 </html>

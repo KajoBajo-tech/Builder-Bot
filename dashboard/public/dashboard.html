@@ -3,114 +3,291 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#30363b" />
+    <meta name="theme-color" content="#2f3136" />
     <title>Camoli — Dashboard</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/styles.css?v=4" />
+    <link rel="stylesheet" href="/styles.css?v=6" />
   </head>
-  <body class="dashboard-body">
-    <header class="landing-nav dash-nav">
-      <a class="landing-brand" href="/pl/home">
-        <span class="brand-icon">o<span>·</span></span>
-        <span class="brand-name">camoli<span class="brand-dot">.</span></span>
-      </a>
-      <div class="dash-nav-meta">
-        <span class="dash-badge" id="guild-label">Panel</span>
-        <button class="dash-btn dash-btn-ghost" type="button" id="logout-btn">
-          Wyloguj
+  <body class="carl-body">
+    <!-- GÓRNY PASEK (CARL.GG STYLE) -->
+    <header class="carl-topbar">
+      <div class="carl-topbar-left">
+        <a class="carl-brand" href="/pl/home">
+          <img src="/mascot.png" alt="Camoli" class="carl-brand-mascot" />
+          <span>CAMOLI.GG</span>
+        </a>
+        <nav class="carl-top-links">
+          <a href="/pl/home#features">Funkcje</a>
+          <a href="/pl/home#about">O bocie</a>
+          <a href="https://discord.com/developers/docs/topics/oauth2" target="_blank" rel="noreferrer">Pomoc</a>
+        </nav>
+      </div>
+
+      <div class="carl-topbar-right">
+        <button class="carl-pill-btn" type="button" id="top-server-pill" hidden title="Zmień serwer">
+          <span class="carl-mini-icon" id="top-server-icon">S</span>
+          <span id="top-server-name">Serwer</span>
+          <span>▾</span>
         </button>
+        <div class="carl-user-chip" id="user-chip" hidden>
+          <span class="carl-user-avatar" id="user-avatar">U</span>
+          <span id="user-name">Użytkownik</span>
+        </div>
+        <button class="carl-btn carl-btn-dark" type="button" id="logout-btn">Wyloguj</button>
       </div>
     </header>
 
-    <section class="dash-picker-wrap" id="server-picker" hidden>
-      <div class="dash-picker-head">
-        <div>
-          <span class="section-eyebrow">WYBÓR SERWERA</span>
-          <h1 id="server-picker-title">Wybierz serwer</h1>
+    <!-- WYBÓR SERWERA (JAK NA SCREENIE 4 CARL.GG) -->
+    <section id="server-picker" class="carl-picker-hero" hidden>
+      <div class="carl-picker-wave"></div>
+      <div class="carl-picker-card">
+        <div class="carl-picker-card-bar">
+          <span>☰ Wybierz serwer</span>
+          <button class="carl-btn carl-btn-dark carl-btn-sm" type="button" id="refresh-guilds-btn">
+            ↻ Odśwież
+          </button>
         </div>
-        <button
-          class="dash-btn dash-btn-ghost"
-          type="button"
-          id="refresh-guilds-btn"
-        >
-          ↻ Odśwież listę
-        </button>
+        <div class="carl-picker-card-body">
+          <h1 id="server-picker-title">Cześć! Wybierz serwer, aby rozpocząć</h1>
+          <p class="carl-picker-sub">Zielona obwódka oznacza, że Camoli Bot jest już na serwerze. Szare serwery wymagają dodania bota.</p>
+          <div class="carl-server-circles" id="server-picker-grid"></div>
+        </div>
       </div>
-      <div class="dash-picker-grid" id="server-picker-grid"></div>
     </section>
 
-    <main class="dash-workspace" id="dashboard-workspace" hidden>
-      <aside class="dash-sidebar">
-        <button
-          class="dash-btn dash-btn-ghost dash-back-btn"
-          type="button"
-          id="back-to-picker-btn"
-        >
-          ← Zmiana serwera
-        </button>
-        <nav class="dash-tabs" aria-label="Zakładki serwera">
-          <button
-            class="dash-tab is-active"
-            type="button"
-            data-tab="server-discovery"
-          >
-            Server Discovery
+    <!-- PANEL SERWERA (JAK NA SCREENIE 3 CARL.GG) -->
+    <div class="carl-workspace" id="dashboard-workspace" hidden>
+      <aside class="carl-sidebar">
+        <div class="carl-side-group">
+          <div class="carl-side-heading">⌄ USTAWIENIA</div>
+          <button class="carl-side-item is-active" type="button" data-tab="overview">
+            <span>⚙</span> Przegląd i akcje
           </button>
-          <button class="dash-tab" type="button" data-tab="welcome">
-            Powitania
+          <button class="carl-side-item" type="button" id="back-to-picker-btn">
+            <span>⇄</span> Zmień serwer
           </button>
-          <button class="dash-tab" type="button" data-tab="moderation">
-            Moderacja
+        </div>
+
+        <div class="carl-side-group">
+          <div class="carl-side-heading">⌄ BUDOWANIE SERWERA</div>
+          <button class="carl-side-item" type="button" data-tab="channels">
+            <span>#</span> Kanały
           </button>
-          <button class="dash-tab" type="button" data-tab="automod">
-            AutoMod
+          <button class="carl-side-item" type="button" data-tab="roles">
+            <span>🎭</span> Role
           </button>
-          <button class="dash-tab" type="button" data-tab="logs">Logi</button>
-          <button class="dash-tab" type="button" data-tab="reaction-roles">
-            Role z reakcji
+        </div>
+
+        <div class="carl-side-group">
+          <div class="carl-side-heading">⌄ BEZPIECZEŃSTWO</div>
+          <button class="carl-side-item" type="button" data-tab="permissions">
+            <span>🔒</span> Szablony uprawnień
           </button>
-        </nav>
+        </div>
+
+        <div class="carl-side-footer">
+          <img src="/mascot.png" alt="Camoli" />
+          <div>
+            <strong>Camoli Bot</strong>
+            <small><i class="carl-dot"></i> Online</small>
+          </div>
+          <button class="carl-btn carl-btn-dark carl-btn-sm" type="button" id="refresh-overview-btn" title="Odśwież dane">↻</button>
+        </div>
       </aside>
 
-      <section class="dash-content">
-        <div class="tab-panel dash-card" id="tab-server-discovery">
-          <span class="section-eyebrow">WIDOCZNOŚĆ</span>
-          <h2>Server Discovery</h2>
-          <p>Ustawienia widoczności i opisu serwera.</p>
+      <main class="carl-main">
+        <div class="carl-notice-banner">
+          <span class="carl-notice-badge">Wskazówka</span>
+          <span>Zarządzasz serwerem <strong id="guild-label">—</strong> bezpośrednio z panelu WWW. Wszystkie zmiany działają natychmiast na Discordzie!</span>
         </div>
-        <div class="tab-panel dash-card" id="tab-welcome" hidden>
-          <span class="section-eyebrow">NOWI CZŁONKOWIE</span>
-          <h2>Powitania</h2>
-          <p>Konfiguracja wiadomości powitalnych.</p>
-        </div>
-        <div class="tab-panel dash-card" id="tab-moderation" hidden>
-          <span class="section-eyebrow">PORZĄDEK</span>
-          <h2>Moderacja</h2>
-          <p>Ustawienia moderacji.</p>
-        </div>
-        <div class="tab-panel dash-card" id="tab-automod" hidden>
-          <span class="section-eyebrow">OCHRONA</span>
-          <h2>AutoMod</h2>
-          <p>Filtry antyspamowe i linki.</p>
-        </div>
-        <div class="tab-panel dash-card" id="tab-logs" hidden>
-          <span class="section-eyebrow">HISTORIA</span>
-          <h2>Logi</h2>
-          <p>Kanał logów serwera.</p>
-        </div>
-        <div class="tab-panel dash-card" id="tab-reaction-roles" hidden>
-          <span class="section-eyebrow">SAMOOBSŁUGA</span>
-          <h2>Role z reakcji</h2>
-          <p>Wybór ról przez reakcje.</p>
-        </div>
-      </section>
-    </main>
 
-    <script src="/dashboard.js?v=4"></script>
+        <!-- PRZEGLĄD I OSTATNIE AKCJE -->
+        <section class="tab-panel" id="tab-overview">
+          <div class="carl-two-col">
+            <div class="carl-card">
+              <div class="carl-card-header">⚙ Ustawienia i statystyki serwera</div>
+              <div class="carl-card-body">
+                <h3>Statystyki serwera</h3>
+                <p class="carl-muted">Aktualny podgląd struktury wybranego serwera Discord.</p>
+
+                <div class="carl-stats-row">
+                  <div class="carl-stat-box">
+                    <span class="carl-muted">Kategorie</span>
+                    <strong id="stat-categories">0</strong>
+                  </div>
+                  <div class="carl-stat-box">
+                    <span class="carl-muted">Kanały</span>
+                    <strong id="stat-channels">0</strong>
+                  </div>
+                  <div class="carl-stat-box">
+                    <span class="carl-muted">Role</span>
+                    <strong id="stat-roles">0</strong>
+                  </div>
+                </div>
+
+                <h3>Szybkie przejście</h3>
+                <p class="carl-muted">Wybierz moduł, którym chcesz zarządzać bez wpisywania komend.</p>
+                <div class="carl-btn-row">
+                  <button class="carl-btn carl-btn-blue" type="button" data-goto="channels">⚡ Zarządzaj kanałami</button>
+                  <button class="carl-btn carl-btn-blue" type="button" data-goto="roles">🎭 Zarządzaj rolami</button>
+                  <button class="carl-btn carl-btn-green" type="button" data-goto="permissions">🔒 Szablony uprawnień</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="carl-card">
+              <div class="carl-card-header">☰ Ostatnie akcje</div>
+              <div class="carl-card-body">
+                <h3>Recent actions</h3>
+                <div class="carl-table-wrap">
+                  <table class="carl-table">
+                    <thead>
+                      <tr>
+                        <th>Czas</th>
+                        <th>Użytkownik</th>
+                        <th>Akcja</th>
+                      </tr>
+                    </thead>
+                    <tbody id="recent-actions-body">
+                      <tr>
+                        <td colspan="3" class="carl-muted">Brak ostatnich akcji w tej sesji.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- KANAŁY -->
+        <section class="tab-panel" id="tab-channels" hidden>
+          <div class="carl-two-col">
+            <form class="carl-card" id="form-add-channels">
+              <div class="carl-card-header">⚡ Utwórz kanały</div>
+              <div class="carl-card-body">
+                <h3>Masowe tworzenie kanałów</h3>
+                <p class="carl-muted">Wpisz nazwy kanałów (np. <code>1. regulamin 2. ogłoszenia</code> lub po przecinku).</p>
+                <textarea class="carl-input" id="add-channels-list" rows="4" placeholder="1. regulamin&#10;2. ogłoszenia&#10;3. czat-główny" required></textarea>
+
+                <label class="carl-label">Kategoria docelowa</label>
+                <select class="carl-input" id="add-channels-category">
+                  <option value="">Brak (główna lista)</option>
+                </select>
+
+                <label class="carl-check">
+                  <input type="checkbox" id="add-channels-voice" />
+                  <span>Utwórz jako kanały głosowe</span>
+                </label>
+
+                <button type="submit" class="carl-btn carl-btn-blue">Utwórz kanały</button>
+              </div>
+            </form>
+
+            <form class="carl-card" id="form-delete-channels">
+              <div class="carl-card-header">🗑️ Usuń kanały</div>
+              <div class="carl-card-body">
+                <h3>Usuwanie kanałów</h3>
+                <p class="carl-muted">Podaj nazwy lub ID kanałów do usunięcia albo wyczyść cały serwer.</p>
+                <textarea class="carl-input" id="del-channels-list" rows="4" placeholder="np. test-1, test-2"></textarea>
+
+                <label class="carl-label">Pomiń kanał (chroniony)</label>
+                <select class="carl-input" id="del-channels-safe">
+                  <option value="">Brak</option>
+                </select>
+
+                <label class="carl-check carl-danger-text">
+                  <input type="checkbox" id="del-channels-all" />
+                  <span>⚠️ Usuń WSZYSTKIE kanały tekstowe i głosowe</span>
+                </label>
+
+                <button type="submit" class="carl-btn carl-btn-red">Usuń kanały</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ROLE -->
+        <section class="tab-panel" id="tab-roles" hidden>
+          <div class="carl-two-col">
+            <form class="carl-card" id="form-add-roles">
+              <div class="carl-card-header">🎭 Utwórz role</div>
+              <div class="carl-card-body">
+                <h3>Masowe tworzenie ról</h3>
+                <p class="carl-muted">Wpisz nazwy ról oraz opcjonalnie kolory HEX po kolei.</p>
+                <textarea class="carl-input" id="add-roles-list" rows="4" placeholder="1. Właściciel&#10;2. Admin&#10;3. Gracz" required></textarea>
+
+                <label class="carl-label">Kolory HEX (opcjonalnie)</label>
+                <input type="text" class="carl-input" id="add-roles-colors" placeholder="#ff0000, #00a8fc, #43b581" />
+
+                <button type="submit" class="carl-btn carl-btn-blue">Utwórz role</button>
+              </div>
+            </form>
+
+            <form class="carl-card" id="form-delete-roles">
+              <div class="carl-card-header">🗑️ Usuń role</div>
+              <div class="carl-card-body">
+                <h3>Usuwanie ról</h3>
+                <p class="carl-muted">Podaj nazwy lub ID ról do usunięcia albo usuń wszystkie możliwe role.</p>
+                <textarea class="carl-input" id="del-roles-list" rows="4" placeholder="np. StaraRola, Test"></textarea>
+
+                <label class="carl-label">Pomiń rolę (chroniona)</label>
+                <select class="carl-input" id="del-roles-safe">
+                  <option value="">Brak</option>
+                </select>
+
+                <label class="carl-check carl-danger-text">
+                  <input type="checkbox" id="del-roles-all" />
+                  <span>⚠️ Usuń WSZYSTKIE możliwe role</span>
+                </label>
+
+                <button type="submit" class="carl-btn carl-btn-red">Usuń role</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- SZABLONY UPRAWNIEŃ -->
+        <section class="tab-panel" id="tab-permissions" hidden>
+          <form class="carl-card" id="form-permissions">
+            <div class="carl-card-header">🔒 Szablony uprawnień</div>
+            <div class="carl-card-body">
+              <h3>Wybierz gotowy motyw uprawnień</h3>
+              <p class="carl-muted">Zastosuj gotowy zestaw uprawnień na kanale lub całej kategorii jednym kliknięciem.</p>
+              <div class="carl-presets-grid" id="presets-grid"></div>
+
+              <div class="carl-two-col">
+                <div>
+                  <label class="carl-label">Rola Administratora / Staffu</label>
+                  <select class="carl-input" id="perm-admin-role" required></select>
+                </div>
+                <div>
+                  <label class="carl-label">Rola zwykłego członka</label>
+                  <select class="carl-input" id="perm-member-role" required></select>
+                </div>
+              </div>
+
+              <label class="carl-label">Kanał lub kategoria docelowa</label>
+              <select class="carl-input" id="perm-channel" required></select>
+
+              <label class="carl-check">
+                <input type="checkbox" id="perm-sync" checked />
+                <span>Jeśli wybrano kategorię: zsynchronizuj wszystkie kanały wewnątrz</span>
+              </label>
+
+              <button type="submit" class="carl-btn carl-btn-blue">Zastosuj szablon</button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast-container"></div>
+    <script src="/dashboard.js?v=6"></script>
   </body>
 </html>
