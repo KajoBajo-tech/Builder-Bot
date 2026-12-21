@@ -1,9 +1,33 @@
 {
+  "firestore": {
+    "rules": "firestore.rules"
+  },
   "hosting": {
     "public": "dashboard/public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
     "rewrites": [
       {
+        "source": "/privacy",
+        "destination": "/privacy.html"
+      },
+      {
+        "source": "/terms",
+        "destination": "/terms.html"
+      },
+      {
+        "source": "/delete-data",
+        "destination": "/delete-data.html"
+      },
+      {
         "source": "/dashboard/**",
+        "destination": "/dashboard.html"
+      },
+      {
+        "source": "/dashboard",
         "destination": "/dashboard.html"
       },
       {

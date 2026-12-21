@@ -15,7 +15,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   let activeGuildId = null;
   let activeUser = null;
-  let selectedPresetKey = "admin_only";
 
   function showToast(message, isError = false) {
     const container = document.getElementById("toast-container");
@@ -48,10 +47,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   function recordAction(guildId, actionText) {
     const key = `camoli_actions_${guildId}`;
     const list = JSON.parse(localStorage.getItem(key) || "[]");
-    const now = new Date();
-    const time = now.toISOString().slice(0, 19).replace("T", " ");
+    const now = new Date().toISOString().slice(0, 19).replace("T", " ");
     list.unshift({
-      time,
+      time: now,
       user: activeUser?.username || "Admin",
       action: actionText,
     });
@@ -64,7 +62,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!tbody) return;
     const list = JSON.parse(localStorage.getItem(`camoli_actions_${guildId}`) || "[]");
     if (list.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="3" class="carl-muted">Brak ostatnich akcji w tej sesji.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="3" class="carl-muted">Brak ostatnich zmian w tej sesji.</td></tr>';
       return;
     }
     tbody.innerHTML = list
@@ -102,82 +100,70 @@ document.addEventListener("DOMContentLoaded", async () => {
     return data.user;
   }
 
-  async function loadPresets() {
-    const grid = document.getElementById("presets-grid");
-    if (!grid) return;
+  async function loadGuildSettings(guildId) {
     try {
-      const presets = await api("/api/presets");
-      grid.innerHTML = "";
-      presets.forEach((p, idx) => {
-        if (idx === 0) selectedPresetKey = p.key;
-        const card = document.createElement("div");
-        card.className = `dash-preset-card ${p.key === selectedPresetKey ? "is-selected" : ""}`;
-        card.innerHTML = `<strong>${p.name}</strong><span>${p.description}</span>`;
-        card.addEventListener("click", () => {
-          selectedPresetKey = p.key;
-          grid.querySelectorAll(".dash-preset-card").forEach((c) => c.classList.remove("is-selected"));
-          card.classList.add("is-selected");
-        });
-        grid.appendChild(card);
-      });
-    } catch {
-      // ignoruj
-    }
-  }
+      const s = await api(`/api/guilds/${guildId}/settings`);
 
-  async function loadGuildOverview(guildId) {
-    try {
-      const data = await api(`/api/guilds/${guildId}/overview`);
-
-      if (guildLabel) guildLabel.textContent = data.guild.name;
+      if (guildLabel) guildLabel.textContent = s.guildName || guildId;
       const topName = document.getElementById("top-server-name");
       const topIcon = document.getElementById("top-server-icon");
       if (topServerPill) topServerPill.hidden = false;
-      if (topName) topName.textContent = data.guild.name;
-      if (topIcon) {
-        if (data.guild.icon) {
-          topIcon.innerHTML = `<img src="${data.guild.icon}" alt="">`;
-        } else {
-          topIcon.textContent = data.guild.name.slice(0, 1).toUpperCase();
-        }
-      }
+      if (topName) topName.textContent = s.guildName || guildId;
+      if (topIcon) topIcon.textContent = (s.guildName || "S").slice(0, 1).toUpperCase();
 
-      document.getElementById("stat-categories").textContent = data.categories.length;
-      document.getElementById("stat-channels").textContent = data.channels.length;
-      document.getElementById("stat-roles").textContent = data.roles.length;
+      document.getElementById("welcome-enabled").checked = Boolean(s.welcome.enabled);
+      document.getElementById("welcome-channel").value = s.welcome.channelName || "";
+      document.getElementById("welcome-message").value = s.welcome.message || "";
 
-      const catSelect = document.getElementById("add-channels-category");
-      catSelect.innerHTML = '<option value="">Brak (główna lista)</option>';
-      data.categories.forEach((c) => {
-        catSelect.innerHTML += `<option value="${c.id}">📂 ${c.name}</option>`;
-      });
+      document.getElementById("rr-enabled").checked = Boolean(s.reactionRoles.enabled);
+      document.getElementById("rr-channel").value = s.reactionRoles.channelName || "";
+      document.getElementById("rr-message-id").value = s.reactionRoles.messageId || "";
+      document.getElementById("rr-mappings").value = s.reactionRoles.mappings || "";
 
-      const safeChSelect = document.getElementById("del-channels-safe");
-      safeChSelect.innerHTML = '<option value="">Brak</option>';
-      data.channels.forEach((c) => {
-        safeChSelect.innerHTML += `<option value="${c.id}">#${c.name}</option>`;
-      });
+      document.getElementById("automod-enabled").checked = Boolean(s.automod.enabled);
+      document.getElementById("automod-antispam").checked = Boolean(s.automod.antiSpam);
+      document.getElementById("automod-links").checked = Boolean(s.automod.blockLinks);
+      document.getElementById("automod-mentions").checked = Boolean(s.automod.antiMassMention);
+      document.getElementById("automod-max-mentions").value = s.automod.maxMentions ?? 5;
 
-      const permChSelect = document.getElementById("perm-channel");
-      permChSelect.innerHTML = "";
-      data.categories.forEach((c) => {
-        permChSelect.innerHTML += `<option value="${c.id}">📂 [Kategoria] ${c.name}</option>`;
-      });
-      data.channels.forEach((c) => {
-        permChSelect.innerHTML += `<option value="${c.id}">#${c.name}</option>`;
-      });
+      document.getElementById("logs-enabled").checked = Boolean(s.logs.enabled);
+      document.getElementById("logs-channel").value = s.logs.channelName || "";
+      document.getElementById("logs-deletes").checked = Boolean(s.logs.logDeletes);
+      document.getElementById("logs-edits").checked = Boolean(s.logs.logEdits);
+      document.getElementById("logs-joins").checked = Boolean(s.logs.logJoins);
 
-      ["del-roles-safe", "perm-admin-role", "perm-member-role"].forEach((id) => {
-        const sel = document.getElementById(id);
-        sel.innerHTML = id === "del-roles-safe" ? '<option value="">Brak</option>' : "";
-        data.roles.forEach((r) => {
-          sel.innerHTML += `<option value="${r.id}">${r.name}</option>`;
-        });
-      });
+      document.getElementById("mod-enabled").checked = Boolean(s.moderation.enabled);
+      document.getElementById("mod-mute-role").value = s.moderation.muteRoleName || "";
+      document.getElementById("mod-warn-limit").value = s.moderation.warnLimit ?? 3;
+      document.getElementById("mod-autokick").checked = Boolean(s.moderation.autoKickOnWarnLimit);
 
       renderRecentActions(guildId);
     } catch (err) {
       showToast(err.message, true);
+    }
+  }
+
+  async function saveModuleSettings(formEl, moduleKey, payload, actionLabel) {
+    const submitBtn = formEl.querySelector('button[type="submit"]');
+    const originalText = submitBtn ? submitBtn.textContent : "";
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Zapisywanie...";
+    }
+    try {
+      await api(`/api/guilds/${activeGuildId}/settings`, {
+        method: "PUT",
+        body: JSON.stringify({ [moduleKey]: payload }),
+      });
+      showToast("Ustawienia zostały zapisane w Firestore.");
+      recordAction(activeGuildId, actionLabel);
+    } catch (err) {
+      showToast(err.message, true);
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+      }
     }
   }
 
@@ -190,27 +176,19 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     if (!pickerGrid) return;
 
-    pickerGrid.innerHTML = '<p class="carl-muted">Ładuję serwery...</p>';
-    const res = await fetch("/api/guilds", { cache: "no-store" });
-    const guilds = await res.json();
+    pickerGrid.innerHTML = '<p class="carl-muted">Ładuję Twoje serwery z Discorda...</p>';
+    try {
+      const guilds = await api("/api/guilds");
+      if (!Array.isArray(guilds) || guilds.length === 0) {
+        pickerGrid.innerHTML = '<p class="carl-muted">Brak serwerów z uprawnieniem MANAGE_GUILD lub ADMINISTRATOR.</p>';
+        return;
+      }
 
-    if (!res.ok) {
-      pickerGrid.innerHTML = `<p class="carl-muted">${guilds.error || "Błąd ładowania serwerów."}</p>`;
-      return;
-    }
-
-    if (!Array.isArray(guilds) || guilds.length === 0) {
-      pickerGrid.innerHTML = '<p class="carl-muted">Brak serwerów, którymi możesz zarządzać.</p>';
-      return;
-    }
-
-    pickerGrid.innerHTML = "";
-    guilds.forEach((g) => {
-      const item = document.createElement(g.hasBot ? "button" : "a");
-      item.className = `carl-server-circle-item ${g.hasBot ? "has-bot" : "no-bot"}`;
-
-      if (g.hasBot) {
+      pickerGrid.innerHTML = "";
+      guilds.forEach((g) => {
+        const item = document.createElement("button");
         item.type = "button";
+        item.className = "carl-server-circle-item has-bot";
         item.addEventListener("click", () => {
           history.pushState(
             { guildId: g.id, tab: defaultTab },
@@ -219,22 +197,20 @@ document.addEventListener("DOMContentLoaded", async () => {
           );
           showWorkspace(g.id, defaultTab);
         });
-      } else {
-        item.href = g.inviteUrl;
-        item.target = "_blank";
-        item.rel = "noopener noreferrer";
-      }
 
-      const avatar = g.icon
-        ? `<img src="${g.icon}" alt="${g.name}" class="carl-circle-img">`
-        : `<span class="carl-circle-fallback">${g.name.slice(0, 1).toUpperCase()}</span>`;
+        const avatar = g.icon
+          ? `<img src="${g.icon}" alt="${g.name}" class="carl-circle-img">`
+          : `<span class="carl-circle-fallback">${g.name.slice(0, 1).toUpperCase()}</span>`;
 
-      item.innerHTML = `
-        <div class="carl-circle-ring">${avatar}</div>
-        <span class="carl-circle-name">${g.name}</span>
-      `;
-      pickerGrid.appendChild(item);
-    });
+        item.innerHTML = `
+          <div class="carl-circle-ring">${avatar}</div>
+          <span class="carl-circle-name">${g.name}</span>
+        `;
+        pickerGrid.appendChild(item);
+      });
+    } catch (err) {
+      pickerGrid.innerHTML = `<p class="carl-muted">${err.message}</p>`;
+    }
   }
 
   function openTab(guildId, tabName, updateUrl = true) {
@@ -262,7 +238,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (pickerBox) pickerBox.hidden = true;
     if (workspaceBox) workspaceBox.hidden = false;
     openTab(guildId, tabName, false);
-    await loadGuildOverview(guildId);
+    await loadGuildSettings(guildId);
   }
 
   buttons.forEach((btn) => {
@@ -297,8 +273,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (refreshOverviewBtn) {
     refreshOverviewBtn.addEventListener("click", async () => {
       if (activeGuildId) {
-        await loadGuildOverview(activeGuildId);
-        showToast("Odświeżono dane serwera.");
+        await loadGuildSettings(activeGuildId);
+        showToast("Odświeżono ustawienia z Firestore.");
       }
     });
   }
@@ -310,110 +286,84 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  document.getElementById("form-add-channels")?.addEventListener("submit", async (e) => {
+  document.getElementById("form-welcome")?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    try {
-      const res = await api(`/api/guilds/${activeGuildId}/channels`, {
-        method: "POST",
-        body: JSON.stringify({
-          lista: document.getElementById("add-channels-list").value,
-          categoryId: document.getElementById("add-channels-category").value || null,
-          isVoice: document.getElementById("add-channels-voice").checked,
-        }),
-      });
-      showToast(`Utworzono ${res.created.length} kanałów (błędy: ${res.failed.length}).`);
-      recordAction(activeGuildId, `channels.create (${res.created.length})`);
-      await loadGuildOverview(activeGuildId);
-    } catch (err) {
-      showToast(err.message, true);
-    }
+    await saveModuleSettings(
+      e.currentTarget,
+      "welcome",
+      {
+        enabled: document.getElementById("welcome-enabled").checked,
+        channelName: document.getElementById("welcome-channel").value.trim(),
+        message: document.getElementById("welcome-message").value.trim(),
+      },
+      "welcome.update",
+    );
   });
 
-  document.getElementById("form-delete-channels")?.addEventListener("submit", async (e) => {
+  document.getElementById("form-reaction-roles")?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const deleteAll = document.getElementById("del-channels-all").checked;
-    if (deleteAll && !confirm("Czy na pewno chcesz usunąć WSZYSTKIE kanały?")) return;
-    try {
-      const res = await api(`/api/guilds/${activeGuildId}/channels`, {
-        method: "DELETE",
-        body: JSON.stringify({
-          lista: document.getElementById("del-channels-list").value,
-          deleteAll,
-          safeChannelId: document.getElementById("del-channels-safe").value || null,
-        }),
-      });
-      const count = res.deletedCount ?? res.deleted.length;
-      showToast(`Usunięto ${count} kanałów.`);
-      recordAction(activeGuildId, `channels.delete (${count})`);
-      await loadGuildOverview(activeGuildId);
-    } catch (err) {
-      showToast(err.message, true);
-    }
+    await saveModuleSettings(
+      e.currentTarget,
+      "reactionRoles",
+      {
+        enabled: document.getElementById("rr-enabled").checked,
+        channelName: document.getElementById("rr-channel").value.trim(),
+        messageId: document.getElementById("rr-message-id").value.trim(),
+        mappings: document.getElementById("rr-mappings").value,
+      },
+      "reactionRoles.update",
+    );
   });
 
-  document.getElementById("form-add-roles")?.addEventListener("submit", async (e) => {
+  document.getElementById("form-automod")?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    try {
-      const res = await api(`/api/guilds/${activeGuildId}/roles`, {
-        method: "POST",
-        body: JSON.stringify({
-          role: document.getElementById("add-roles-list").value,
-          kolory: document.getElementById("add-roles-colors").value,
-        }),
-      });
-      showToast(`Utworzono ${res.created.length} ról (błędy: ${res.failed.length}).`);
-      recordAction(activeGuildId, `roles.create (${res.created.length})`);
-      await loadGuildOverview(activeGuildId);
-    } catch (err) {
-      showToast(err.message, true);
-    }
+    await saveModuleSettings(
+      e.currentTarget,
+      "automod",
+      {
+        enabled: document.getElementById("automod-enabled").checked,
+        antiSpam: document.getElementById("automod-antispam").checked,
+        blockLinks: document.getElementById("automod-links").checked,
+        antiMassMention: document.getElementById("automod-mentions").checked,
+        maxMentions: Number(document.getElementById("automod-max-mentions").value) || 5,
+      },
+      "automod.update",
+    );
   });
 
-  document.getElementById("form-delete-roles")?.addEventListener("submit", async (e) => {
+  document.getElementById("form-logs")?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const deleteAll = document.getElementById("del-roles-all").checked;
-    if (deleteAll && !confirm("Czy na pewno chcesz usunąć WSZYSTKIE możliwe role?")) return;
-    try {
-      const res = await api(`/api/guilds/${activeGuildId}/roles`, {
-        method: "DELETE",
-        body: JSON.stringify({
-          lista: document.getElementById("del-roles-list").value,
-          deleteAll,
-          safeRoleId: document.getElementById("del-roles-safe").value || null,
-        }),
-      });
-      const count = res.deletedCount ?? res.deleted.length;
-      showToast(`Usunięto ${count} ról.`);
-      recordAction(activeGuildId, `roles.delete (${count})`);
-      await loadGuildOverview(activeGuildId);
-    } catch (err) {
-      showToast(err.message, true);
-    }
+    await saveModuleSettings(
+      e.currentTarget,
+      "logs",
+      {
+        enabled: document.getElementById("logs-enabled").checked,
+        channelName: document.getElementById("logs-channel").value.trim(),
+        logDeletes: document.getElementById("logs-deletes").checked,
+        logEdits: document.getElementById("logs-edits").checked,
+        logJoins: document.getElementById("logs-joins").checked,
+      },
+      "logs.update",
+    );
   });
 
-  document.getElementById("form-permissions")?.addEventListener("submit", async (e) => {
+  document.getElementById("form-moderation")?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    try {
-      const res = await api(`/api/guilds/${activeGuildId}/permissions-preset`, {
-        method: "POST",
-        body: JSON.stringify({
-          presetKey: selectedPresetKey,
-          adminRoleId: document.getElementById("perm-admin-role").value,
-          memberRoleId: document.getElementById("perm-member-role").value,
-          channelId: document.getElementById("perm-channel").value,
-          syncChildren: document.getElementById("perm-sync").checked,
-        }),
-      });
-      showToast(`Zastosowano "${res.presetName}" na ${res.channelName} (zsynchronizowano: ${res.syncedCount}).`);
-      recordAction(activeGuildId, `permissions.preset (${selectedPresetKey})`);
-    } catch (err) {
-      showToast(err.message, true);
-    }
+    await saveModuleSettings(
+      e.currentTarget,
+      "moderation",
+      {
+        enabled: document.getElementById("mod-enabled").checked,
+        muteRoleName: document.getElementById("mod-mute-role").value.trim(),
+        warnLimit: Number(document.getElementById("mod-warn-limit").value) || 3,
+        autoKickOnWarnLimit: document.getElementById("mod-autokick").checked,
+      },
+      "moderation.update",
+    );
   });
 
   const user = await ensureAuth();
   if (!user) return;
-  await loadPresets();
 
   async function renderFromRoute() {
     const { guildId, tab } = parsePath();

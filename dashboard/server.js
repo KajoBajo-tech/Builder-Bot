@@ -95,6 +95,7 @@ function startDashboard(client, port) {
   const discordClientSecret = getCfg("DISCORD_CLIENT_SECRET");
   const discordRedirectUri = getCfg("DISCORD_REDIRECT_URI");
   const sessionSecret = getCfg("SESSION_SECRET");
+  const turnstileSecret = getCfg("TURNSTILE_SECRET");
   const dashboardRedirectUrl = safeRedirectTarget(
     getCfg("DASHBOARD_REDIRECT_URL"),
     "/dashboard",
@@ -163,6 +164,9 @@ function startDashboard(client, port) {
   app.get("/terms", (req, res) => res.type("html").send(termsPage()));
   app.get("/delete-data", (req, res) =>
     res.type("html").send(deleteDataPage()),
+  );
+  app.get("/verify", (req, res) =>
+    res.sendFile(path.join(publicDir, "verify.html")),
   );
 
   app.get("/", sendHomePage);
@@ -344,6 +348,38 @@ function startDashboard(client, port) {
       `orbit_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secureCookies ? "; Secure" : ""}`,
     );
     res.status(204).end();
+  });
+
+  app.post("/api/verify", async (req, res) => {
+    const token = req.body?.token || req.body?.["cf-turnstile-response"];
+    if (!token) {
+      return res.status(400).json({ error: "Missing captcha token" });
+    }
+    if (!turnstileSecret) {
+      return res.status(500).json({ error: "TURNSTILE_SECRET not configured" });
+    }
+
+    try {
+      const response = await fetch(
+        "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            secret: turnstileSecret,
+            response: token,
+          }),
+          signal: AbortSignal.timeout(10000),
+        },
+      );
+      const data = await response.json();
+      if (!data.success) {
+        return res.status(403).json({ error: "Invalid captcha" });
+      }
+      return res.json({ ok: true });
+    } catch {
+      return res.status(502).json({ error: "Captcha verification failed" });
+    }
   });
 
   app.use("/api/guilds", requireLogin);

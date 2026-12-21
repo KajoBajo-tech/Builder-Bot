@@ -42,11 +42,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // 4. Jeśli użytkownik jest już zalogowany, podmień tekst przycisku na przejście do panelu
   let isAuthenticated = false;
+  let oauthConfigured = window.CAMOLI_OAUTH_READY === true;
   try {
     const authRes = await fetch("/api/auth/me", { cache: "no-store" });
     if (authRes.ok) {
       const authData = await authRes.json();
       isAuthenticated = Boolean(authData.authenticated);
+      if (typeof authData.oauthConfigured === "boolean") {
+        oauthConfigured = authData.oauthConfigured;
+      }
       if (isAuthenticated && authData.user?.username) {
         document
           .querySelectorAll("[data-login] span:last-child")
@@ -63,6 +67,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   const loginDialog = document.getElementById("login-dialog");
   const oauthUrl =
     window.CAMOLI_OAUTH_URL || "/auth/discord?returnTo=/dashboard";
+  if (oauthConfigured && loginDialog) {
+    loginDialog.remove();
+  }
   document.querySelectorAll("[data-login]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.preventDefault();
@@ -70,7 +77,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         window.location.href = "/dashboard";
         return;
       }
-      if (window.CAMOLI_OAUTH_READY === true) {
+      if (oauthConfigured) {
         window.location.href = oauthUrl;
       } else if (loginDialog?.showModal) {
         loginDialog.showModal();

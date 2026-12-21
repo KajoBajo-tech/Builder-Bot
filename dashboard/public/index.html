@@ -4,44 +4,90 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#30363b" />
-    <title>Camoli - Twój serwer w dobrych rękach</title>
+    <meta
+      name="description"
+      content="Camoli — panel webowy do bota Discord. Zarządzaj powitaniami, rolami z reakcji, AutoModem, logami i moderacją bez wpisywania komend."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="Camoli — Panel bota Discord bez wpisywania komend"
+    />
+    <meta
+      property="og:description"
+      content="Ogarnij role, powitania, AutoMod, logi i moderację swojego serwera Discord z jednego prostego panelu."
+    />
+    <meta property="og:url" content="https://camoli.web.app/" />
+    <meta property="og:image" content="https://camoli.web.app/mascot.png" />
+    <title>Camoli — Panel bota Discord w dobrych rękach</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/styles.css?v=3" />
+    <link rel="stylesheet" href="/styles.css?v=7" />
   </head>
   <body class="landing-body">
     <header class="landing-nav">
-      <a class="landing-brand" href="#home"
-        ><span class="brand-icon">o<span>·</span></span
-        ><span class="brand-name"
-          >camoli<span class="brand-dot">.</span></span
-        ></a
-      >
-      <nav class="landing-links" aria-label="Nawigacja">
-        <a href="#features">Funkcje</a><a href="#about">O bocie</a
-        ><a
-          href="https://discord.com/developers/docs/topics/oauth2"
-          target="_blank"
-          rel="noreferrer"
-          >Pomoc <span>↗</span></a
-        >
+      <a class="landing-brand" href="#home" aria-label="Camoli — strona główna">
+        <span class="brand-icon" aria-hidden="true">o<span>·</span></span>
+        <span class="brand-name">camoli<span class="brand-dot">.</span></span>
+      </a>
+      <nav class="landing-links" aria-label="Nawigacja główna">
+        <a href="#features">Funkcje</a>
+        <a href="#about">O bocie</a>
+        <a href="#help">Pomoc</a>
       </nav>
-      <button class="login-button" type="button" data-login>
-        ☷ Zaloguj przez Discord
+      <button
+        class="login-button"
+        type="button"
+        data-login
+        aria-label="Zaloguj się przez Discord"
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+          <polyline points="10 17 15 12 10 7" />
+          <line x1="15" y1="12" x2="3" y2="12" />
+        </svg>
+        <span>Zaloguj przez Discord</span>
       </button>
-      <button class="mobile-menu" aria-label="Otwórz nawigację">☰</button>
+      <button
+        class="mobile-menu"
+        type="button"
+        aria-label="Otwórz menu nawigacji"
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
     </header>
+
     <main id="home">
       <section class="hero">
         <div class="hero-glow"></div>
-        <span class="decor decor-play">▷</span
-        ><span class="decor decor-circle"></span
-        ><span class="decor decor-cross">＋</span
-        ><span class="decor decor-orbit">◌</span>
         <div class="hero-inner">
           <div class="hero-copy">
             <span class="hero-eyebrow"
@@ -52,70 +98,162 @@
               Twój serwer.<br />Twoje zasady.<br /><span>Zero komend.</span>
             </h1>
             <p>
-              Ogarnij role, powitania i bezpieczeństwo serwera z jednego
-              prostego panelu. Wszystko wygodnie — przez klikanie.
+              Ogarnij role, powitania, AutoMod, logi i moderację serwera z
+              jednego prostego panelu. Wszystko wygodnie — przez klikanie.
             </p>
             <div class="hero-actions">
-              <button class="discord-button" type="button" data-login>
-                <span class="discord-mark">◈</span> Zaloguj się przez Discord
-                <span class="button-arrow">→</span></button
-              ><span class="hero-note"
-                ><span>✦</span> Konfiguruj serwer bez wpisywania komend</span
+              <button
+                class="discord-button"
+                type="button"
+                data-login
+                aria-label="Zaloguj się przez Discord"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+                <span>Zaloguj się przez Discord</span>
+                <svg
+                  class="button-arrow"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </button>
+              <span class="hero-note"
+                >Konfiguruj serwer bez wpisywania komend</span
               >
             </div>
           </div>
+
           <div class="hero-art">
             <div class="art-halo"></div>
-            <div class="art-card">
+            <div
+              class="art-card"
+              aria-label="Przykładowy podgląd panelu Camoli"
+            >
               <div class="art-card-top">
-                <span class="art-dot"></span><span>Twój panel Camoli</span
+                <span class="art-dot"></span
+                ><span>Przykładowy podgląd panelu</span
                 ><span class="art-menu">···</span>
               </div>
               <div class="art-server">
-                <span class="art-server-icon">N</span
-                ><span
-                  ><b>Nexus Community</b
-                  ><small>Twój serwer Discord</small></span
-                ><span class="art-check">✓</span>
+                <span class="art-server-icon">P</span>
+                <span
+                  ><b>Przykładowy serwer</b
+                  ><small>Podgląd funkcji w panelu</small></span
+                >
+                <span class="art-check" aria-hidden="true">✓</span>
               </div>
               <div class="art-divider"></div>
               <div class="art-feature">
-                <span class="art-feature-icon art-icon-purple">✳</span
-                ><span
+                <span
+                  class="art-feature-icon art-icon-purple"
+                  aria-hidden="true"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                    />
+                  </svg>
+                </span>
+                <span
                   ><b>Wiadomość powitalna</b
                   ><small>Przywitaj nowych członków</small></span
-                ><span class="art-toggle"></span>
+                >
+                <span class="art-toggle"></span>
               </div>
               <div class="art-feature">
-                <span class="art-feature-icon art-icon-green">⛨</span
-                ><span
+                <span
+                  class="art-feature-icon art-icon-green"
+                  aria-hidden="true"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  </svg>
+                </span>
+                <span
                   ><b>AutoMod</b><small>Spam i linki pod kontrolą</small></span
-                ><span class="art-toggle on"></span>
+                >
+                <span class="art-toggle on"></span>
               </div>
               <div class="art-feature">
-                <span class="art-feature-icon art-icon-blue">⊞</span
-                ><span
+                <span class="art-feature-icon art-icon-blue" aria-hidden="true">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="3" y="3" width="7" height="7" />
+                    <rect x="14" y="3" width="7" height="7" />
+                    <rect x="14" y="14" width="7" height="7" />
+                    <rect x="3" y="14" width="7" height="7" />
+                  </svg>
+                </span>
+                <span
                   ><b>Role z reakcji</b
                   ><small>Niech każdy wybierze swoje</small></span
-                ><span class="art-toggle on"></span>
+                >
+                <span class="art-toggle on"></span>
               </div>
               <div class="art-footer">
                 <span class="art-online"></span> Camoli Bot jest online
-                <span>•</span> Wszystko gra
+                <span>•</span> Podgląd demo
               </div>
             </div>
             <div class="mascot-stage">
-              <img src="/mascot.png" alt="Maskotka Camoli" />
+              <img
+                src="/mascot.png"
+                alt="Maskotka Camoli — kameleon w żółtym dzwonku"
+              />
             </div>
             <div class="floating-chip">
-              <span>✳</span
-              ><span
+              <span
                 ><b>Hej, tu Camoli!</b
                 ><small>Pomogę Ci z serwerem.</small></span
               >
             </div>
-            <span class="art-sparkle sparkle-one">✦</span
-            ><span class="art-sparkle sparkle-two">✧</span>
           </div>
         </div>
         <div class="hero-wave">
@@ -131,6 +269,7 @@
           </svg>
         </div>
       </section>
+
       <section class="features" id="features">
         <div class="features-heading">
           <span class="section-eyebrow">JEDEN PANEL. MNÓSTWO MOŻLIWOŚCI.</span>
@@ -140,115 +279,260 @@
           </h2>
           <p>Najważniejsze funkcje serwera masz zawsze pod ręką.</p>
         </div>
+
         <div class="feature-grid">
           <article class="feature-card">
-            <span class="feature-icon feature-purple">⊞</span>
+            <span class="feature-icon feature-purple" aria-hidden="true">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="3" width="7" height="7" />
+                <rect x="14" y="3" width="7" height="7" />
+                <rect x="14" y="14" width="7" height="7" />
+                <rect x="3" y="14" width="7" height="7" />
+              </svg>
+            </span>
             <h3>Role z reakcji</h3>
             <p>
               Pozwól członkom samodzielnie wybierać role, kolory i
               zainteresowania.
             </p>
-            <span class="feature-link">Prosto i wygodnie <span>↗</span></span>
+            <a class="feature-link" href="#help">Dowiedz się więcej →</a>
           </article>
+
           <article class="feature-card">
-            <span class="feature-icon feature-red">⛨</span>
+            <span class="feature-icon feature-red" aria-hidden="true">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+            </span>
             <h3>Moderacja</h3>
             <p>
               Trzymaj porządek i pomagaj moderatorom dbać o dobrą atmosferę.
             </p>
-            <span class="feature-link">Bezpieczniej razem <span>↗</span></span>
+            <a class="feature-link" href="#help">Dowiedz się więcej →</a>
           </article>
+
           <article class="feature-card">
-            <span class="feature-icon feature-teal">⌁</span>
+            <span class="feature-icon feature-teal" aria-hidden="true">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+            </span>
             <h3>AutoMod</h3>
             <p>Ustaw zasady dla spamu, linków i masowych oznaczeń.</p>
-            <span class="feature-link"
-              >Mniej spamu, więcej spokoju <span>↗</span></span
-            >
+            <a class="feature-link" href="#help">Dowiedz się więcej →</a>
           </article>
+
           <article class="feature-card">
-            <span class="feature-icon feature-blue">≋</span>
+            <span class="feature-icon feature-blue" aria-hidden="true">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+            </span>
             <h3>Logi</h3>
             <p>Ważne zdarzenia na serwerze zebrane w wybranym kanale.</p>
-            <span class="feature-link"
-              >Wszystko pod kontrolą <span>↗</span></span
-            >
+            <a class="feature-link" href="#help">Dowiedz się więcej →</a>
           </article>
+
           <article class="feature-card">
-            <span class="feature-icon feature-yellow">✎</span>
+            <span class="feature-icon feature-yellow" aria-hidden="true">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                />
+              </svg>
+            </span>
             <h3>Powitania</h3>
             <p>
               Przywitaj nowych użytkowników ciepłą wiadomością na Twoim kanale.
             </p>
-            <span class="feature-link"
-              >Zacznij od miłego słowa <span>↗</span></span
-            >
+            <a class="feature-link" href="#help">Dowiedz się więcej →</a>
           </article>
+
           <article class="feature-card">
-            <span class="feature-icon feature-pink">⚙</span>
+            <span class="feature-icon feature-pink" aria-hidden="true">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
+                />
+              </svg>
+            </span>
             <h3>Wygodny panel</h3>
             <p>Ustawiaj funkcje bota bez szukania odpowiednich komend.</p>
-            <span class="feature-link">Kliknij i gotowe <span>↗</span></span>
+            <a class="feature-link" href="#help">Dowiedz się więcej →</a>
           </article>
         </div>
       </section>
+
+      <section class="features" id="help">
+        <div class="features-heading">
+          <span class="section-eyebrow">POMOC I PYTANIA</span>
+          <h2>Jak działa Camoli?</h2>
+          <p>
+            Najczęstsze pytania dotyczące logowania i konfiguracji serwerów.
+          </p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <h3>1. Bezpieczne logowanie</h3>
+            <p>
+              Logujesz się przez oficjalne Discord OAuth2. Panel prosi wyłącznie
+              o podstawowy profil i listę serwerów, którymi zarządzasz.
+            </p>
+          </article>
+          <article class="feature-card">
+            <h3>2. Uprawnienia na serwerze</h3>
+            <p>
+              Na liście zobaczysz tylko serwery, na których masz uprawnienie
+              Administrator lub Zarządzanie serwerem.
+            </p>
+          </article>
+          <article class="feature-card">
+            <h3>3. Prywatność i RODO</h3>
+            <p>
+              W każdej chwili możesz cofnąć dostęp na Discordzie lub usunąć
+              zapisane dane z bazy Firestore na stronie
+              <a href="/delete-data">Usunięcie danych</a>.
+            </p>
+          </article>
+        </div>
+      </section>
+
       <section class="cta" id="about">
-        <div class="cta-decoration">✳</div>
         <span class="section-eyebrow">GOTOWY NA LEPSZY PORZĄDEK?</span>
         <h2>Zacznij od jednego kliknięcia.</h2>
         <p>
           Zaloguj się do Discorda i sprawdź, które serwery możesz skonfigurować.
         </p>
-        <button class="cta-button" type="button" data-login>
-          <span class="discord-mark">◈</span> Zaloguj się przez Discord
-          <span>→</span></button
-        ><span class="cta-caption"
+        <button
+          class="cta-button"
+          type="button"
+          data-login
+          aria-label="Zaloguj się przez Discord"
+        >
+          <span>Zaloguj się przez Discord</span>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </button>
+        <span class="cta-caption"
           >Bezpieczne logowanie przez Discord OAuth2</span
         >
       </section>
     </main>
+
     <footer class="landing-footer">
       <a class="footer-brand" href="#home"
         >camoli<span class="brand-dot">.</span></a
-      ><span>Panel bota dla Twojej społeczności.</span>
+      >
+      <span>Panel bota dla Twojej społeczności.</span>
       <nav class="legal-links" aria-label="Informacje prawne">
-        <a href="/privacy">Polityka prywatności</a><a href="/terms">Regulamin</a
-        ><a href="/delete-data">Usunięcie danych</a
-        ><a href="https://discord.com/terms" target="_blank" rel="noreferrer"
-          >Warunki Discorda ↗</a
+        <a href="/privacy">Polityka prywatności</a>
+        <a href="/terms">Regulamin</a>
+        <a href="/delete-data">Usunięcie danych</a>
+        <a href="https://discord.com/terms" target="_blank" rel="noreferrer"
+          >Warunki Discorda</a
         >
       </nav>
       <span class="footer-right">Niezależna aplikacja społecznościowa</span>
     </footer>
-    <dialog class="login-dialog" id="login-dialog">
-      <button class="dialog-x" data-close aria-label="Zamknij">×</button>
+
+    <dialog
+      class="login-dialog"
+      id="login-dialog"
+      aria-labelledby="login-dialog-title"
+    >
+      <button class="dialog-x" data-close aria-label="Zamknij okno">×</button>
       <div class="dialog-logo">
         <span class="brand-icon">o<span>·</span></span>
       </div>
       <span class="section-eyebrow">LOGOWANIE DISCORD</span>
-      <h2>Jeszcze chwila!</h2>
+      <h2 id="login-dialog-title">Jeszcze chwila!</h2>
       <p>
-        Przycisk logowania jest już na stronie. Żeby bezpiecznie połączyć go z
-        Discordem, aplikacja potrzebuje adresu OAuth2 oraz sekretu ustawionego
-        po stronie serwera. Do czasu tej konfiguracji nie prosimy Cię o
-        podawanie hasła ani tokenu.
+        Logowanie Discord OAuth2 nie zostało jeszcze skonfigurowane po stronie
+        serwera. Ustaw <code>DISCORD_CLIENT_ID</code> i sekrety w Firebase, aby
+        włączyć logowanie.
       </p>
-      <div class="dialog-tip">
-        <span>🔒</span
-        ><span
-          >Loguj się tylko na oficjalnej stronie Discorda. Camoli nigdy nie
-          poprosi Cię o hasło na tej stronie.</span
-        >
-      </div>
       <button class="dialog-ok" data-close>Rozumiem</button>
     </dialog>
+
     <script>
       window.CAMOLI_OAUTH_READY = true;
       window.CAMOLI_OAUTH_URL =
         window.location.hostname === "localhost" ||
         window.location.hostname === "127.0.0.1"
-          ? "/auth/discord?returnTo=/dashboard"
-          : "https://oauth2-camoli.onrender.com/auth/discord";
+          ? "/verify?next=/dashboard"
+          : "https://oauth2-camoli.onrender.com/verify?next=/dashboard";
     </script>
     <script src="/home.js"></script>
     <script type="module" src="/firebase-config.js"></script>

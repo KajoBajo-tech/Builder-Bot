@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Weryfikacja — Camoli</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script
+      src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+      async
+      defer
+    ></script>
+  </head>
+  <body class="landing-body">
+    <main style="max-width: 420px; margin: 80px auto; text-align: center">
+      <h1>Potwierdź, że nie jesteś botem</h1>
+      <p>Przejdź krótką weryfikację, żeby zalogować się przez Discord.</p>
+
+      <div
+        class="cf-turnstile"
+        data-sitekey="0x4AAAAAAG6Y73dJSO3cZQjQ"
+        data-callback="onVerified"
+      ></div>
+      <p id="status" style="margin-top: 12px"></p>
+    </main>
+
+    <script>
+      async function onVerified(token) {
+        const status = document.getElementById("status");
+        status.textContent = "Sprawdzanie...";
+
+        const res = await fetch("/api/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token }),
+        });
+
+        if (res.ok) {
+          window.location.href = "/auth/discord";
+        } else {
+          status.textContent = "Weryfikacja nie przeszła. Odśwież stronę.";
+        }
+      }
+    </script>
+  </body>
+</html>

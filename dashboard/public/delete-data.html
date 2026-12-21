@@ -89,15 +89,110 @@
           </li>
         </ol>
 
-        <h2>Krok 2: Usunięcie konfiguracji serwera</h2>
+        <h2>Krok 2: Usunięcie danych z bazy Firestore</h2>
         <p>
-          Usunięcie bota Camoli z serwera Discord automatycznie przerywa dalsze
-          zbieranie zdarzeń z tego serwera. Jeśli chcesz trwale usunąć zapisaną
-          konfigurację z bazy danych, skontaktuj się z administracją projektu
-          przez oficjalny serwer wsparcia bota.
+          Jeśli jesteś zalogowany przez Discord, możesz od razu trwale usunąć
+          swoje dane użytkownika lub konfigurację wybranego serwera z bazy
+          Firestore.
         </p>
+        <div
+          id="rodo-delete-box"
+          style="
+            margin-top: 16px;
+            padding: 18px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+          "
+        >
+          <p id="rodo-status">Sprawdzanie statusu logowania...</p>
+          <div
+            id="rodo-actions"
+            hidden
+            style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px"
+          >
+            <button
+              type="button"
+              id="delete-user-data-btn"
+              style="
+                padding: 10px 16px;
+                border: 0;
+                border-radius: 8px;
+                background: #ed4245;
+                color: #fff;
+                font-weight: 600;
+                cursor: pointer;
+              "
+            >
+              Usuń moje dane z Firestore i wyloguj
+            </button>
+          </div>
+          <a
+            id="rodo-login-link"
+            href="/auth/discord?returnTo=/delete-data"
+            hidden
+            style="
+              display: inline-block;
+              margin-top: 10px;
+              padding: 10px 16px;
+              border-radius: 8px;
+              background: #5865f2;
+              color: #fff;
+              text-decoration: none;
+              font-weight: 600;
+            "
+          >
+            Zaloguj się przez Discord, aby usunąć dane
+          </a>
+        </div>
       </article>
     </main>
+    <script>
+      (async () => {
+        const statusEl = document.getElementById("rodo-status");
+        const actionsEl = document.getElementById("rodo-actions");
+        const loginLink = document.getElementById("rodo-login-link");
+        const deleteBtn = document.getElementById("delete-user-data-btn");
+        try {
+          const res = await fetch("/api/auth/me", { cache: "no-store" });
+          const data = await res.json();
+          if (!data.authenticated) {
+            statusEl.textContent = "Nie jesteś zalogowany.";
+            loginLink.hidden = false;
+            return;
+          }
+          statusEl.textContent = "Zalogowano jako: " + data.user.username;
+          actionsEl.hidden = false;
+          deleteBtn.addEventListener("click", async () => {
+            if (
+              !confirm(
+                "Czy na pewno chcesz trwale usunąć swoje dane z Firestore?",
+              )
+            )
+              return;
+            deleteBtn.disabled = true;
+            deleteBtn.textContent = "Usuwanie...";
+            try {
+              const delRes = await fetch("/api/user/data", {
+                method: "DELETE",
+                headers: { "Content-Type": "application/json" },
+              });
+              if (!delRes.ok) throw new Error("Błąd usuwania danych.");
+              statusEl.textContent =
+                "Twoje dane zostały usunięte z Firestore i sesja została zamknięta.";
+              actionsEl.hidden = true;
+            } catch (err) {
+              statusEl.textContent =
+                err.message || "Nie udało się usunąć danych.";
+              deleteBtn.disabled = false;
+              deleteBtn.textContent = "Usuń moje dane z Firestore i wyloguj";
+            }
+          });
+        } catch {
+          statusEl.textContent = "Nie udało się połączyć z backendem.";
+        }
+      })();
+    </script>
 
     <footer class="landing-footer">
       <a class="footer-brand" href="/"

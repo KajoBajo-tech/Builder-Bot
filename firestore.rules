@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Sesje OAuth2 są zarządzane wyłącznie po stronie serwera (Cloud Functions Admin SDK)
+    match /sessions/{sessionId} {
+      allow read, write: if false;
+    }
+
+    // Konfiguracja serwerów — dostęp wyłącznie dla zalogowanego użytkownika posiadającego uprawnienia do danego serwera
+    match /guilds/{guildId} {
+      allow read, write: if request.auth != null
+        && request.auth.token.manageableGuilds is list
+        && guildId in request.auth.token.manageableGuilds;
+    }
+
+    // Dane profilu użytkownika (tylko odczyt i usunięcie przez właściciela)
+    match /users/{userId} {
+      allow read, delete: if request.auth != null && request.auth.uid == userId;
+      allow write: if false;
+    }
+  }
+}

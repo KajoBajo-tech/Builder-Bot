@@ -3035,3 +3035,14 @@ body {
     display: none;
   }
 }
+
+
+/* === ACCESSIBILITY FOCUS === */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #00a8fc;
+  outline-offset: 2px;
+}
