@@ -1,286 +1,33 @@
 <!doctype html>
 <html lang="pl">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#2f3136" />
-    <link rel="icon" type="image/png" href="/mascot.png" />
-    <link rel="apple-touch-icon" href="/mascot.png" />
-    <title>Camoli — Dashboard</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="/styles.css?v=7" />
-  </head>
-  <body class="carl-body">
-    <!-- GÓRNY PASEK (CARL.GG STYLE) -->
-    <header class="carl-topbar">
-      <div class="carl-topbar-left">
-        <a class="carl-brand" href="/pl/home">
-          <img src="/mascot.png" alt="Camoli" class="carl-brand-mascot" />
-          <span>CAMOLI.GG</span>
-        </a>
-        <nav class="carl-top-links" aria-label="Nawigacja główna">
-          <a href="/pl/home#features">Funkcje</a>
-          <a href="/pl/home#about">O bocie</a>
-          <a href="/pl/home#help">Pomoc</a>
-        </nav>
-      </div>
-
-      <div class="carl-topbar-right">
-        <button class="carl-pill-btn" type="button" id="top-server-pill" hidden title="Zmień serwer">
-          <span class="carl-mini-icon" id="top-server-icon">S</span>
-          <span id="top-server-name">Serwer</span>
-          <span aria-hidden="true">▾</span>
-        </button>
-        <div class="carl-user-chip" id="user-chip" hidden>
-          <span class="carl-user-avatar" id="user-avatar">U</span>
-          <span id="user-name">Użytkownik</span>
-        </div>
-        <button class="carl-btn carl-btn-dark" type="button" id="logout-btn">Wyloguj</button>
-      </div>
-    </header>
-
-    <!-- WYBÓR SERWERA -->
-    <section id="server-picker" class="carl-picker-hero" hidden>
-      <div class="carl-picker-card">
-        <div class="carl-picker-card-bar">
-          <span>Wybierz serwer</span>
-          <button class="carl-btn carl-btn-dark carl-btn-sm" type="button" id="refresh-guilds-btn">
-            Odśwież
-          </button>
-        </div>
-        <div class="carl-picker-card-body">
-          <h1 id="server-picker-title">Cześć! Wybierz serwer, aby rozpocząć</h1>
-          <p class="carl-picker-sub">Wyświetlamy tylko serwery, na których masz uprawnienia Administrator lub Zarządzanie serwerem.</p>
-          <div class="carl-server-circles" id="server-picker-grid"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PANEL SERWERA -->
-    <div class="carl-workspace" id="dashboard-workspace" hidden>
-      <aside class="carl-sidebar">
-        <div class="carl-side-group">
-          <div class="carl-side-heading">USTAWIENIA</div>
-          <button class="carl-side-item is-active" type="button" data-tab="overview">
-            Przegląd i akcje
-          </button>
-          <button class="carl-side-item" type="button" id="back-to-picker-btn">
-            Zmień serwer
-          </button>
-        </div>
-
-        <div class="carl-side-group">
-          <div class="carl-side-heading">MODUŁY SERWERA</div>
-          <button class="carl-side-item" type="button" data-tab="welcome">
-            Powitania
-          </button>
-          <button class="carl-side-item" type="button" data-tab="reaction-roles">
-            Role z reakcji
-          </button>
-          <button class="carl-side-item" type="button" data-tab="automod">
-            AutoMod
-          </button>
-          <button class="carl-side-item" type="button" data-tab="logs">
-            Logi
-          </button>
-          <button class="carl-side-item" type="button" data-tab="moderation">
-            Moderacja
-          </button>
-        </div>
-
-        <div class="carl-side-footer">
-          <img src="/mascot.png" alt="Camoli" />
-          <div>
-            <strong>Camoli Bot</strong>
-            <small><i class="carl-dot"></i> Firestore Sync</small>
-          </div>
-          <button class="carl-btn carl-btn-dark carl-btn-sm" type="button" id="refresh-overview-btn" title="Odśwież ustawienia">↻</button>
-        </div>
-      </aside>
-
-      <main class="carl-main">
-        <div class="carl-notice-banner">
-          <span class="carl-notice-badge">Firestore</span>
-          <span>Zarządzasz serwerem <strong id="guild-label">—</strong>. Ustawienia zapisują się bezpiecznie w bazie Firestore.</span>
-        </div>
-
-        <!-- PRZEGLĄD -->
-        <section class="tab-panel" id="tab-overview">
-          <div class="carl-two-col">
-            <div class="carl-card">
-              <div class="carl-card-header">Przegląd modułów</div>
-              <div class="carl-card-body">
-                <h3>Szybka konfiguracja</h3>
-                <p class="carl-muted">Wybierz moduł poniżej, aby skonfigurować zachowanie bota na swoim serwerze.</p>
-                <div class="carl-btn-row">
-                  <button class="carl-btn carl-btn-blue" type="button" data-goto="welcome">Powitania</button>
-                  <button class="carl-btn carl-btn-blue" type="button" data-goto="reaction-roles">Role z reakcji</button>
-                  <button class="carl-btn carl-btn-blue" type="button" data-goto="automod">AutoMod</button>
-                  <button class="carl-btn carl-btn-blue" type="button" data-goto="logs">Logi</button>
-                  <button class="carl-btn carl-btn-green" type="button" data-goto="moderation">Moderacja</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="carl-card">
-              <div class="carl-card-header">Ostatnie akcje</div>
-              <div class="carl-card-body">
-                <h3>Recent actions</h3>
-                <div class="carl-table-wrap">
-                  <table class="carl-table">
-                    <thead>
-                      <tr>
-                        <th>Czas</th>
-                        <th>Użytkownik</th>
-                        <th>Akcja</th>
-                      </tr>
-                    </thead>
-                    <tbody id="recent-actions-body">
-                      <tr>
-                        <td colspan="3" class="carl-muted">Brak ostatnich zmian w tej sesji.</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- POWITANIA -->
-        <section class="tab-panel" id="tab-welcome" hidden>
-          <form class="carl-card" id="form-welcome">
-            <div class="carl-card-header">Powitania</div>
-            <div class="carl-card-body">
-              <h3>Wiadomości powitalne</h3>
-              <p class="carl-muted">Przywitaj nowych członków po dołączeniu na serwer.</p>
-              <label class="carl-check">
-                <input type="checkbox" id="welcome-enabled" />
-                <span>Włącz moduł powitań</span>
-              </label>
-              <label class="carl-label" for="welcome-channel">Nazwa lub ID kanału powitań</label>
-              <input class="carl-input" type="text" id="welcome-channel" placeholder="np. powitania" required />
-              <label class="carl-label" for="welcome-message">Treść wiadomości (zmienne: <code>{user}</code>, <code>{server}</code>)</label>
-              <textarea class="carl-input" id="welcome-message" rows="3" required></textarea>
-              <button type="submit" class="carl-btn carl-btn-blue">Zapisz ustawienia powitań</button>
-            </div>
-          </form>
-        </section>
-
-        <!-- ROLE Z REAKCJI -->
-        <section class="tab-panel" id="tab-reaction-roles" hidden>
-          <form class="carl-card" id="form-reaction-roles">
-            <div class="carl-card-header">Role z reakcji</div>
-            <div class="carl-card-body">
-              <h3>Samoobsługa ról</h3>
-              <p class="carl-muted">Pozwól użytkownikom odbierać role poprzez reakcje pod wybraną wiadomością.</p>
-              <label class="carl-check">
-                <input type="checkbox" id="rr-enabled" />
-                <span>Włącz role z reakcji</span>
-              </label>
-              <label class="carl-label" for="rr-channel">Nazwa lub ID kanału</label>
-              <input class="carl-input" type="text" id="rr-channel" placeholder="np. role" required />
-              <label class="carl-label" for="rr-message-id">ID wiadomości (opcjonalnie)</label>
-              <input class="carl-input" type="text" id="rr-message-id" placeholder="np. 123456789012345678" />
-              <label class="carl-label" for="rr-mappings">Mapowanie (emoji = nazwa roli, po jednej w linii)</label>
-              <textarea class="carl-input" id="rr-mappings" rows="4"></textarea>
-              <button type="submit" class="carl-btn carl-btn-blue">Zapisz role z reakcji</button>
-            </div>
-          </form>
-        </section>
-
-        <!-- AUTOMOD -->
-        <section class="tab-panel" id="tab-automod" hidden>
-          <form class="carl-card" id="form-automod">
-            <div class="carl-card-header">AutoMod</div>
-            <div class="carl-card-body">
-              <h3>Automatyczna ochrona serwera</h3>
-              <p class="carl-muted">Blokuj spam, niechciane linki i masowe oznaczenia.</p>
-              <label class="carl-check">
-                <input type="checkbox" id="automod-enabled" />
-                <span>Włącz AutoMod</span>
-              </label>
-              <label class="carl-check">
-                <input type="checkbox" id="automod-antispam" />
-                <span>Filtr antyspamowy</span>
-              </label>
-              <label class="carl-check">
-                <input type="checkbox" id="automod-links" />
-                <span>Blokuj zewnętrzne linki</span>
-              </label>
-              <label class="carl-check">
-                <input type="checkbox" id="automod-mentions" />
-                <span>Ochrona przed masowym oznaczaniem (@everyone / wiele wzmianek)</span>
-              </label>
-              <label class="carl-label" for="automod-max-mentions">Maksymalna liczba wzmianek w wiadomości</label>
-              <input class="carl-input" type="number" id="automod-max-mentions" min="1" max="50" value="5" />
-              <button type="submit" class="carl-btn carl-btn-blue">Zapisz ustawienia AutoMod</button>
-            </div>
-          </form>
-        </section>
-
-        <!-- LOGI -->
-        <section class="tab-panel" id="tab-logs" hidden>
-          <form class="carl-card" id="form-logs">
-            <div class="carl-card-header">Logi</div>
-            <div class="carl-card-body">
-              <h3>Dziennik zdarzeń serwera</h3>
-              <p class="carl-muted">Wybierz kanał i rodzaje zdarzeń zapisywanych w logach.</p>
-              <label class="carl-check">
-                <input type="checkbox" id="logs-enabled" />
-                <span>Włącz logi serwera</span>
-              </label>
-              <label class="carl-label" for="logs-channel">Nazwa lub ID kanału logów</label>
-              <input class="carl-input" type="text" id="logs-channel" placeholder="np. logi-serwera" required />
-              <label class="carl-check">
-                <input type="checkbox" id="logs-deletes" />
-                <span>Loguj usunięte wiadomości</span>
-              </label>
-              <label class="carl-check">
-                <input type="checkbox" id="logs-edits" />
-                <span>Loguj edytowane wiadomości</span>
-              </label>
-              <label class="carl-check">
-                <input type="checkbox" id="logs-joins" />
-                <span>Loguj wejścia i wyjścia użytkowników</span>
-              </label>
-              <button type="submit" class="carl-btn carl-btn-blue">Zapisz ustawienia logów</button>
-            </div>
-          </form>
-        </section>
-
-        <!-- MODERACJA -->
-        <section class="tab-panel" id="tab-moderation" hidden>
-          <form class="carl-card" id="form-moderation">
-            <div class="carl-card-header">Moderacja</div>
-            <div class="carl-card-body">
-              <h3>Zasady moderacji i ostrzeżeń</h3>
-              <p class="carl-muted">Skonfiguruj rolę wyciszenia oraz limity ostrzeżeń.</p>
-              <label class="carl-check">
-                <input type="checkbox" id="mod-enabled" />
-                <span>Włącz moduł moderacji</span>
-              </label>
-              <label class="carl-label" for="mod-mute-role">Nazwa lub ID roli wyciszenia (Mute)</label>
-              <input class="carl-input" type="text" id="mod-mute-role" placeholder="np. Wyciszony" required />
-              <label class="carl-label" for="mod-warn-limit">Limit ostrzeżeń przed automatyczną reakcją</label>
-              <input class="carl-input" type="number" id="mod-warn-limit" min="1" max="20" value="3" />
-              <label class="carl-check">
-                <input type="checkbox" id="mod-autokick" />
-                <span>Automatyczny kick po przekroczeniu limitu ostrzeżeń</span>
-              </label>
-              <button type="submit" class="carl-btn carl-btn-blue">Zapisz ustawienia moderacji</button>
-            </div>
-          </form>
-        </section>
-      </main>
-    </div>
-
-    <div id="toast-container" aria-live="polite"></div>
-    <script src="/dashboard.js?v=8"></script>
-  </body>
-</html>
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101114">
+  <link rel="icon" href="/mascot.png"><title>camoli. — Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=12">
+</head>
+<body class="carl-body">
+  <header class="carl-topbar"><button class="mobile-menu" id="mobile-menu-btn" type="button" aria-label="Otwórz menu" aria-expanded="false">☰</button><a class="carl-brand" href="/"><img src="/mascot.png" alt=""><span>camoli.</span></a>
+    <div class="carl-topbar-right"><button class="carl-pill-btn" type="button" id="top-server-pill" hidden title="Zmień serwer"><span class="carl-mini-icon" id="top-server-icon">S</span><span id="top-server-name">Serwer</span><span>▾</span></button><div class="carl-user-chip" id="user-chip" hidden><span class="carl-user-avatar" id="user-avatar">U</span><span id="user-name">Użytkownik</span></div><button class="carl-btn carl-btn-dark" id="logout-btn" type="button">Wyloguj</button></div>
+  </header>
+  <section id="server-picker" class="picker-page" hidden><div class="picker-heading"><div><span class="eyebrow">PANEL CAMOLI</span><h1 id="server-picker-title">Wybierz serwer</h1><p>Wybierz społeczność, którą chcesz skonfigurować.</p></div><button class="carl-btn carl-btn-dark" id="refresh-guilds-btn" type="button">↻ Odśwież</button></div>
+    <div class="picker-tools"><label class="search-box"><span>⌕</span><input id="server-search" type="search" placeholder="Szukaj serwera…" autocomplete="off" aria-label="Szukaj serwera"></label><span id="server-count" class="count-label"></span></div><div class="server-grid" id="server-picker-grid"></div>
+  </section>
+  <div class="carl-workspace" id="dashboard-workspace" hidden>
+    <aside class="carl-sidebar" id="dashboard-sidebar"><div class="sidebar-server"><span class="sidebar-server-icon" id="sidebar-server-icon">S</span><span class="sidebar-server-copy"><strong id="sidebar-server-name">Serwer</strong><small>Ustawienia serwera</small></span><button class="sidebar-close" id="sidebar-close-btn" type="button" aria-label="Zamknij menu">×</button></div>
+      <button class="back-link" type="button" id="back-to-picker-btn">← <span>Wszystkie serwery</span></button><div class="carl-side-heading">KONFIGURACJA</div>
+      <button class="carl-side-item is-active" type="button" data-tab="overview">◫ <span>Przegląd</span></button><div class="carl-side-heading side-modules">MODUŁY</div>
+      <button class="carl-side-item" type="button" data-tab="welcome">✦ <span>Powitania</span></button><button class="carl-side-item" type="button" data-tab="reaction-roles">◎ <span>Role z reakcji</span></button><button class="carl-side-item" type="button" data-tab="automod">◈ <span>AutoMod</span></button><button class="carl-side-item" type="button" data-tab="moderation">⛨ <span>Moderacja</span></button><button class="carl-side-item" type="button" data-tab="logs">≋ <span>Logi</span></button>
+      <div class="carl-side-footer"><img src="/mascot.png" alt=""><div><strong>camoli.</strong><small><i class="carl-dot"></i> Bot online</small></div><button class="carl-btn carl-btn-dark carl-btn-sm" id="refresh-overview-btn" type="button" title="Odśwież ustawienia">↻</button></div>
+    </aside><button class="sidebar-scrim" id="sidebar-scrim" type="button" aria-label="Zamknij menu"></button>
+    <main class="carl-main"><div class="carl-notice-banner"><span class="carl-notice-badge">SERWER</span><span>Konfigurujesz <strong id="guild-label">—</strong></span></div><div class="save-bar" id="save-bar" hidden><span>Niezapisane zmiany</span><button class="carl-btn carl-btn-blue" id="save-changes-btn" type="button">Zapisz zmiany</button></div>
+      <section class="tab-panel" id="tab-overview"><div class="page-title"><span class="eyebrow">CENTRUM ZARZĄDZANIA</span><h1>Przegląd</h1><p>Skonfiguruj moduły bota dla swojej społeczności.</p></div><div class="overview-grid"><button class="module-card" data-goto="welcome"><span class="module-symbol">✦</span><strong>Powitania</strong><small>Wiadomości dla nowych członków</small><span class="module-arrow">→</span></button><button class="module-card" data-goto="reaction-roles"><span class="module-symbol">◎</span><strong>Role z reakcji</strong><small>Samoobsługowe role</small><span class="module-arrow">→</span></button><button class="module-card" data-goto="automod"><span class="module-symbol">◈</span><strong>AutoMod</strong><small>Ochrona przed spamem</small><span class="module-arrow">→</span></button><button class="module-card" data-goto="moderation"><span class="module-symbol">⛨</span><strong>Moderacja</strong><small>Limity i reakcje na ostrzeżenia</small><span class="module-arrow">→</span></button><button class="module-card" data-goto="logs"><span class="module-symbol">≋</span><strong>Logi</strong><small>Rejestr zdarzeń serwera</small><span class="module-arrow">→</span></button></div><div class="carl-card recent-card"><div class="carl-card-header">Ostatnie zmiany</div><div class="carl-card-body"><div class="carl-table-wrap"><table class="carl-table"><thead><tr><th>Czas</th><th>Użytkownik</th><th>Akcja</th></tr></thead><tbody id="recent-actions-body"><tr><td colspan="3" class="carl-muted">Brak ostatnich zmian w tej sesji.</td></tr></tbody></table></div></div></div></section>
+      <section class="tab-panel" id="tab-welcome" hidden><form class="carl-card settings-form" id="form-welcome"><div class="carl-card-header">Powitania</div><div class="carl-card-body"><h3>Wiadomości powitalne</h3><p class="carl-muted">Przywitaj nowych członków po dołączeniu na serwer.</p><label class="carl-check"><input type="checkbox" id="welcome-enabled"><span>Włącz moduł powitań</span></label><label class="carl-label" for="welcome-channel">Kanał powitań</label><input class="carl-input" id="welcome-channel" placeholder="np. powitania" required><label class="carl-label" for="welcome-message">Treść wiadomości (zmienne: {user}, {server})</label><textarea class="carl-input" id="welcome-message" rows="4" required></textarea><button type="submit" class="carl-btn carl-btn-blue">Zapisz ustawienia</button></div></form></section>
+      <section class="tab-panel" id="tab-reaction-roles" hidden><form class="carl-card settings-form" id="form-reaction-roles"><div class="carl-card-header">Role z reakcji</div><div class="carl-card-body"><h3>Samoobsługa ról</h3><p class="carl-muted">Pozwól użytkownikom odbierać role poprzez reakcje.</p><label class="carl-check"><input type="checkbox" id="rr-enabled"><span>Włącz role z reakcji</span></label><label class="carl-label" for="rr-channel">Kanał</label><input class="carl-input" id="rr-channel" placeholder="np. role" required><label class="carl-label" for="rr-message-id">ID wiadomości (opcjonalnie)</label><input class="carl-input" id="rr-message-id" placeholder="123456789012345678"><label class="carl-label" for="rr-mappings">Emoji = nazwa roli (po jednej w linii)</label><textarea class="carl-input" id="rr-mappings" rows="5"></textarea><button type="submit" class="carl-btn carl-btn-blue">Zapisz ustawienia</button></div></form></section>
+      <section class="tab-panel" id="tab-automod" hidden><form class="carl-card settings-form" id="form-automod"><div class="carl-card-header">AutoMod</div><div class="carl-card-body"><h3>Automatyczna ochrona serwera</h3><p class="carl-muted">Blokuj spam, niechciane linki i masowe oznaczenia.</p><label class="carl-check"><input type="checkbox" id="automod-enabled"><span>Włącz AutoMod</span></label><label class="carl-check"><input type="checkbox" id="automod-antispam"><span>Filtr antyspamowy</span></label><label class="carl-check"><input type="checkbox" id="automod-links"><span>Blokuj zewnętrzne linki</span></label><label class="carl-check"><input type="checkbox" id="automod-mentions"><span>Ochrona przed masowym oznaczaniem</span></label><label class="carl-label" for="automod-max-mentions">Maksymalna liczba wzmianek</label><input class="carl-input short-input" type="number" id="automod-max-mentions" min="1" max="50" value="5"><button type="submit" class="carl-btn carl-btn-blue">Zapisz ustawienia</button></div></form></section>
+      <section class="tab-panel" id="tab-moderation" hidden><form class="carl-card settings-form" id="form-moderation"><div class="carl-card-header">Moderacja</div><div class="carl-card-body"><h3>Zasady moderacji i ostrzeżeń</h3><p class="carl-muted">Skonfiguruj rolę wyciszenia i limity ostrzeżeń.</p><label class="carl-check"><input type="checkbox" id="mod-enabled"><span>Włącz moduł moderacji</span></label><label class="carl-label" for="mod-mute-role">Rola wyciszenia (Mute)</label><input class="carl-input" id="mod-mute-role" placeholder="np. Wyciszony" required><label class="carl-label" for="mod-warn-limit">Limit ostrzeżeń</label><input class="carl-input short-input" type="number" id="mod-warn-limit" min="1" max="20" value="3"><label class="carl-check"><input type="checkbox" id="mod-autokick"><span>Automatyczny kick po przekroczeniu limitu</span></label><button type="submit" class="carl-btn carl-btn-blue">Zapisz ustawienia</button></div></form></section>
+      <section class="tab-panel" id="tab-logs" hidden><form class="carl-card settings-form" id="form-logs"><div class="carl-card-header">Logi</div><div class="carl-card-body"><h3>Dziennik zdarzeń serwera</h3><p class="carl-muted">Wybierz kanał i rodzaje zdarzeń zapisywanych w logach.</p><label class="carl-check"><input type="checkbox" id="logs-enabled"><span>Włącz logi serwera</span></label><label class="carl-label" for="logs-channel">Kanał logów</label><input class="carl-input" id="logs-channel" placeholder="np. logi-serwera" required><label class="carl-check"><input type="checkbox" id="logs-deletes"><span>Usunięte wiadomości</span></label><label class="carl-check"><input type="checkbox" id="logs-edits"><span>Edytowane wiadomości</span></label><label class="carl-check"><input type="checkbox" id="logs-joins"><span>Wejścia i wyjścia użytkowników</span></label><button type="submit" class="carl-btn carl-btn-blue">Zapisz ustawienia</button></div></form></section>
+    </main>
+  </div><div id="toast-container" aria-live="polite"></div><script src="/dashboard.js?v=12"></script>
+</body></html>

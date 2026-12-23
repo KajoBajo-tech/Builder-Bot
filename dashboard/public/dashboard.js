@@ -1,9 +1,5 @@
 document.addEventListener("DOMContentLoaded", async () => {
-  const API_BASE =
-    window.location.hostname === "camoli.is-a.dev" ||
-    window.location.hostname === "camoli.web.app"
-      ? "https://oauth2-camoli.onrender.com"
-      : "";
+  const API_BASE = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" ? "" : "https://oauth2-camoli.onrender.com";
   const TOKEN_KEY = "camoli_session_token";
 
   // Odbierz token z hash po powrocie z OAuth na Renderze
@@ -34,9 +30,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   const workspaceBox = document.getElementById("dashboard-workspace");
   const buttons = document.querySelectorAll("[data-tab]");
   const panels = document.querySelectorAll(".tab-panel");
+  const searchInput = document.getElementById("server-search");
+  const sidebar = document.getElementById("dashboard-sidebar");
+  const sidebarScrim = document.getElementById("sidebar-scrim");
+  let guildCache = [];
 
   let activeGuildId = null;
   let activeUser = null;
+  let dirtyForm = null;
 
   function showToast(message, isError = false) {
     const container = document.getElementById("toast-container");
@@ -51,10 +52,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   async function api(url, options = {}) {
     const res = await fetch(`${API_BASE}${url}`, {
       cache: "no-store",
-      headers: getAuthHeaders({ "Content-Type": "application/json" }),
       ...options,
+      credentials: "include",
+      headers: getAuthHeaders({ "Content-Type": "application/json", ...(options.headers || {}) }),
     });
     const data = await res.json().catch(() => ({}));
+    if (res.status === 401) { localStorage.removeItem(TOKEN_KEY); window.location.href = "/verify"; throw new Error("Sesja wygasła."); }
     if (!res.ok) throw new Error(data.error || "Wystąpił błąd.");
     return data;
   }
@@ -100,14 +103,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   async function ensureAuth() {
-    const res = await fetch(`${API_BASE}/api/auth/me`, {
-      cache: "no-store",
-      headers: getAuthHeaders(),
-    });
-    const data = await res.json();
+    let data;
+    try { const res = await fetch(`${API_BASE}/api/auth/me`, { cache: "no-store", credentials: "include", headers: getAuthHeaders() }); data = await res.json(); }
+    catch { window.location.href = "/verify"; return null; }
     if (!data.authenticated) {
       localStorage.removeItem(TOKEN_KEY);
-      window.location.href = `${API_BASE}/auth/discord?returnTo=${encodeURIComponent(window.location.href)}`;
+      window.location.href = "/verify";
       return null;
     }
     activeUser = data.user;
@@ -128,6 +129,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   async function loadGuildSettings(guildId) {
     try {
+      setDirtyForm(null);
+      const guilds = await api("/api/guilds");
+      const allowed = guilds.find((g) => g.id === guildId && g.hasBot);
+      if (!allowed) { showToast("Ten serwer nie ma bota lub nie masz do niego dostępu.", true); history.replaceState({}, "", "/dashboard"); await loadServerPicker(activeUser); return; }
       const s = await api(`/api/guilds/${guildId}/settings`);
 
       if (guildLabel) guildLabel.textContent = s.guildName || guildId;
@@ -136,6 +141,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (topServerPill) topServerPill.hidden = false;
       if (topName) topName.textContent = s.guildName || guildId;
       if (topIcon) topIcon.textContent = (s.guildName || "S").slice(0, 1).toUpperCase();
+      const sidebarName = document.getElementById("sidebar-server-name");
+      const sidebarIcon = document.getElementById("sidebar-server-icon");
+      if (sidebarName) sidebarName.textContent = s.guildName || guildId;
+      if (sidebarIcon) sidebarIcon.textContent = (s.guildName || "S").slice(0, 1).toUpperCase();
 
       document.getElementById("welcome-enabled").checked = Boolean(s.welcome.enabled);
       document.getElementById("welcome-channel").value = s.welcome.channelName || "";
@@ -183,6 +192,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
       showToast("Ustawienia zostały zapisane w Firestore.");
       recordAction(activeGuildId, actionLabel);
+      if (dirtyForm === formEl) setDirtyForm(null);
     } catch (err) {
       showToast(err.message, true);
     } finally {
@@ -192,6 +202,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     }
   }
+
+  function setDirtyForm(form) {
+    dirtyForm = form;
+    const bar = document.getElementById("save-bar");
+    if (bar) bar.hidden = !form;
+  }
+  document.querySelectorAll(".settings-form").forEach((form) => form.addEventListener("input", () => setDirtyForm(form)));
+  document.getElementById("save-changes-btn")?.addEventListener("click", () => dirtyForm?.requestSubmit());
 
   async function loadServerPicker(user) {
     if (workspaceBox) workspaceBox.hidden = true;
@@ -205,17 +223,33 @@ document.addEventListener("DOMContentLoaded", async () => {
     pickerGrid.innerHTML = '<p class="carl-muted">Ładuję Twoje serwery z Discorda...</p>';
     try {
       const guilds = await api("/api/guilds");
+      guildCache = guilds;
       if (!Array.isArray(guilds) || guilds.length === 0) {
         pickerGrid.innerHTML = '<p class="carl-muted">Brak serwerów z uprawnieniem MANAGE_GUILD lub ADMINISTRATOR.</p>';
         return;
       }
 
       pickerGrid.innerHTML = "";
-      guilds.forEach((g) => {
-        const item = document.createElement("button");
-        item.type = "button";
-        item.className = "carl-server-circle-item has-bot";
-        item.addEventListener("click", () => {
+      renderGuilds();
+    } catch (err) {
+      pickerGrid.innerHTML = `<p class="carl-muted">${err.message}</p>`;
+    }
+  }
+
+  function renderGuilds() {
+    if (!pickerGrid) return;
+    const query = (searchInput?.value || "").trim().toLocaleLowerCase("pl");
+    const visible = guildCache.filter((g) => g.name.toLocaleLowerCase("pl").includes(query));
+    document.getElementById("server-count").textContent = `${visible.length} serwerów`;
+    pickerGrid.replaceChildren();
+    if (!visible.length) { pickerGrid.innerHTML = '<p class="carl-muted">Nie znaleziono serwerów.</p>'; return; }
+    visible.forEach((g) => {
+        const item = document.createElement("article");
+        item.className = `server-card ${g.hasBot ? "" : "is-unavailable"}`;
+        const avatar = g.icon ? `<img class="server-icon" src="${g.icon}" alt="">` : `<span class="server-icon">${g.name.slice(0,1).toUpperCase()}</span>`;
+        const action = g.hasBot ? `<button class="server-action manage" type="button">Zarządzaj</button>` : `<a class="server-action" href="${g.inviteUrl}" target="_blank" rel="noopener">Zaproś bota</a>`;
+        item.innerHTML = `${avatar}<div class="server-info"><strong>${g.name.replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}</strong><small class="server-badge">${g.hasBot ? "Bot jest na serwerze" : "Bot nie został dodany"}</small></div>${action}`;
+        item.querySelector("button")?.addEventListener("click", () => {
           history.pushState(
             { guildId: g.id, tab: defaultTab },
             "",
@@ -223,20 +257,8 @@ document.addEventListener("DOMContentLoaded", async () => {
           );
           showWorkspace(g.id, defaultTab);
         });
-
-        const avatar = g.icon
-          ? `<img src="${g.icon}" alt="${g.name}" class="carl-circle-img">`
-          : `<span class="carl-circle-fallback">${g.name.slice(0, 1).toUpperCase()}</span>`;
-
-        item.innerHTML = `
-          <div class="carl-circle-ring">${avatar}</div>
-          <span class="carl-circle-name">${g.name}</span>
-        `;
         pickerGrid.appendChild(item);
       });
-    } catch (err) {
-      pickerGrid.innerHTML = `<p class="carl-muted">${err.message}</p>`;
-    }
   }
 
   function openTab(guildId, tabName, updateUrl = true) {
@@ -309,12 +331,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     logoutBtn.addEventListener("click", async () => {
       await fetch(`${API_BASE}/auth/logout`, {
         method: "POST",
+        credentials: "include",
         headers: getAuthHeaders(),
       }).catch(() => {});
       localStorage.removeItem(TOKEN_KEY);
-      window.location.href = "/pl/home";
+      window.location.href = "/";
     });
   }
+
+  searchInput?.addEventListener("input", renderGuilds);
+  function closeSidebar() { sidebar?.classList.remove("is-open"); sidebarScrim?.classList.remove("is-open"); document.getElementById("mobile-menu-btn")?.setAttribute("aria-expanded", "false"); }
+  document.getElementById("mobile-menu-btn")?.addEventListener("click", () => { const opened = sidebar?.classList.toggle("is-open"); sidebarScrim?.classList.toggle("is-open", opened); document.getElementById("mobile-menu-btn")?.setAttribute("aria-expanded", String(Boolean(opened))); });
+  document.getElementById("sidebar-close-btn")?.addEventListener("click", closeSidebar);
+  sidebarScrim?.addEventListener("click", closeSidebar);
+  buttons.forEach((btn) => btn.addEventListener("click", closeSidebar));
 
   document.getElementById("form-welcome")?.addEventListener("submit", async (e) => {
     e.preventDefault();

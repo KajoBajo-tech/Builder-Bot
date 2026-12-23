@@ -44,7 +44,6 @@ function safeRedirectTarget(value, fallback = "/dashboard") {
     const parsed = new URL(trimmed);
     const allowedHosts = new Set([
       "camoli.is-a.dev",
-      "camoli.web.app",
       "oauth2-camoli.onrender.com",
       "localhost",
       "127.0.0.1",
@@ -115,7 +114,6 @@ function startDashboard(client, port) {
   const app = express();
   const allowedOrigins = new Set([
     "https://camoli.is-a.dev",
-    "https://camoli.web.app",
     "http://localhost:3000",
     "http://127.0.0.1:3000",
   ]);
