@@ -52,10 +52,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // 4. Jeśli użytkownik jest już zalogowany, podmień tekst przycisku na przejście do panelu
+  const apiBase = window.CAMOLI_API_BASE || "";
+  const storedToken = localStorage.getItem("camoli_session_token") || "";
   let isAuthenticated = false;
   let oauthConfigured = window.CAMOLI_OAUTH_READY === true;
   try {
-    const authRes = await fetch("/api/auth/me", { cache: "no-store" });
+    const authRes = await fetch(`${apiBase}/api/auth/me`, {
+      cache: "no-store",
+      headers: storedToken ? { Authorization: `Bearer ${storedToken}` } : {},
+    });
     if (authRes.ok) {
       const authData = await authRes.json();
       isAuthenticated = Boolean(authData.authenticated);
@@ -104,8 +109,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (loginDialog?.showModal) loginDialog.showModal();
         return;
       }
-      if (turnstileSiteKey && turnstileDialog?.showModal) {
-        turnstileDialog.showModal();
+      if (turnstileSiteKey && turnstileDialog) {
+        turnstileDialog.hidden = false;
         const renderTurnstile = () => {
           if (!window.turnstile || !turnstileWidget) return false;
           if (turnstileWidgetId === null) {
@@ -132,7 +137,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   if (turnstileDialog) {
     turnstileDialog.querySelectorAll("[data-close]").forEach((btn) => {
-      btn.addEventListener("click", () => turnstileDialog.close());
+      btn.addEventListener("click", () => {
+        turnstileDialog.hidden = true;
+      });
     });
   }
 

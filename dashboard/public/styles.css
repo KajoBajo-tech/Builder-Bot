@@ -3503,3 +3503,66 @@ textarea:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* === TURNSTILE FULLSCREEN GRAY SCREEN === */
+.cl-turnstile-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100vw;
+  height: 100vh;
+  padding: 24px;
+  background: #23262b;
+  color: #f3f5f8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cl-turnstile-fullscreen[hidden] {
+  display: none;
+}
+
+.cl-turnstile-center {
+  width: min(400px, 100%);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.cl-turnstile-fullscreen h2 {
+  margin: 0;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 24px;
+  color: #fff;
+}
+
+.cl-dialog-desc {
+  margin: 0 0 6px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #b7bec8;
+}
+
+.cl-turnstile-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 68px;
+}
+
+.cl-turnstile-cancel {
+  margin-top: 8px;
+  background: transparent;
+  border: 0;
+  color: #8f97a3;
+  font: 500 13px inherit;
+  cursor: pointer;
+}
+
+.cl-turnstile-cancel:hover {
+  color: #fff;
+}

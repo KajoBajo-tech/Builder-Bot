@@ -1,4 +1,26 @@
 document.addEventListener("DOMContentLoaded", async () => {
+  const API_BASE =
+    window.location.hostname === "camoli.is-a.dev" ||
+    window.location.hostname === "camoli.web.app"
+      ? "https://oauth2-camoli.onrender.com"
+      : "";
+  const TOKEN_KEY = "camoli_session_token";
+
+  // Odbierz token z hash po powrocie z OAuth na Renderze
+  if (window.location.hash.includes("token=")) {
+    const hashParams = new URLSearchParams(window.location.hash.slice(1));
+    const token = hashParams.get("token");
+    if (token) {
+      localStorage.setItem(TOKEN_KEY, token);
+    }
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
+
+  function getAuthHeaders(extra = {}) {
+    const token = localStorage.getItem(TOKEN_KEY);
+    return token ? { ...extra, Authorization: `Bearer ${token}` } : extra;
+  }
+
   const defaultTab = "overview";
   const guildLabel = document.getElementById("guild-label");
   const logoutBtn = document.getElementById("logout-btn");
@@ -27,9 +49,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   async function api(url, options = {}) {
-    const res = await fetch(url, {
+    const res = await fetch(`${API_BASE}${url}`, {
       cache: "no-store",
-      headers: { "Content-Type": "application/json" },
+      headers: getAuthHeaders({ "Content-Type": "application/json" }),
       ...options,
     });
     const data = await res.json().catch(() => ({}));
@@ -78,10 +100,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   async function ensureAuth() {
-    const res = await fetch("/api/auth/me", { cache: "no-store" });
+    const res = await fetch(`${API_BASE}/api/auth/me`, {
+      cache: "no-store",
+      headers: getAuthHeaders(),
+    });
     const data = await res.json();
     if (!data.authenticated) {
-      window.location.href = `/auth/discord?returnTo=${encodeURIComponent(window.location.pathname)}`;
+      localStorage.removeItem(TOKEN_KEY);
+      window.location.href = `${API_BASE}/auth/discord?returnTo=${encodeURIComponent(window.location.href)}`;
       return null;
     }
     activeUser = data.user;
@@ -281,7 +307,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   if (logoutBtn) {
     logoutBtn.addEventListener("click", async () => {
-      await fetch("/auth/logout", { method: "POST" });
+      await fetch(`${API_BASE}/auth/logout`, {
+        method: "POST",
+        headers: getAuthHeaders(),
+      }).catch(() => {});
+      localStorage.removeItem(TOKEN_KEY);
       window.location.href = "/pl/home";
     });
   }

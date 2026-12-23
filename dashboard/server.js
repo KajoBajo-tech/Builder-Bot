@@ -42,7 +42,17 @@ function safeRedirectTarget(value, fallback = "/dashboard") {
   }
   try {
     const parsed = new URL(trimmed);
-    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+    const allowedHosts = new Set([
+      "camoli.is-a.dev",
+      "camoli.web.app",
+      "oauth2-camoli.onrender.com",
+      "localhost",
+      "127.0.0.1",
+    ]);
+    if (
+      (parsed.protocol === "https:" || parsed.protocol === "http:") &&
+      allowedHosts.has(parsed.hostname)
+    ) {
       return parsed.toString();
     }
   } catch {
@@ -103,6 +113,26 @@ function startDashboard(client, port) {
   const activePort = port || getCfg("PORT") || 3000;
 
   const app = express();
+  const allowedOrigins = new Set([
+    "https://camoli.is-a.dev",
+    "https://camoli.web.app",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+  ]);
+  app.use((req, res, next) => {
+    const origin = req.headers.origin;
+    if (origin && allowedOrigins.has(origin)) {
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Vary", "Origin");
+      res.setHeader("Access-Control-Allow-Credentials", "true");
+      res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type,Authorization");
+    }
+    if (req.method === "OPTIONS") {
+      return res.status(204).end();
+    }
+    next();
+  });
   app.use(express.json());
   const publicDir = path.join(__dirname, "public");
   app.use(express.static(publicDir, { index: false }));
@@ -117,11 +147,17 @@ function startDashboard(client, port) {
   const sessions = new Map();
 
   function readSession(req) {
-    const raw = (req.headers.cookie || "")
-      .split(";")
-      .map((value) => value.trim())
-      .find((value) => value.startsWith("orbit_session="))
-      ?.slice("orbit_session=".length);
+    const authHeader = req.headers.authorization || "";
+    const bearer = authHeader.startsWith("Bearer ")
+      ? authHeader.slice(7).trim()
+      : "";
+    const raw =
+      bearer ||
+      (req.headers.cookie || "")
+        .split(";")
+        .map((value) => value.trim())
+        .find((value) => value.startsWith("orbit_session="))
+        ?.slice("orbit_session=".length);
     const [sessionId, signature] = (raw || "").split(".");
     if (!sessionId || !signature || !sessionSecret) return null;
     const expected = crypto
@@ -343,9 +379,15 @@ function startDashboard(client, port) {
         `${OAUTH_STATE_COOKIE}=; HttpOnly; SameSite=Lax; Path=/auth/discord/callback; Max-Age=0${secureCookies ? "; Secure" : ""}`,
         `orbit_session=${sessionId}.${sessionSignature}; HttpOnly; SameSite=Lax; Path=/; Max-Age=604800${secureCookies ? "; Secure" : ""}`,
       ]);
-      res.redirect(
-        safeRedirectTarget(signedState.returnTo, dashboardRedirectUrl),
+      const targetUrl = safeRedirectTarget(
+        signedState.returnTo,
+        dashboardRedirectUrl,
       );
+      if (targetUrl.startsWith("https://") || targetUrl.startsWith("http://")) {
+        const sep = targetUrl.includes("#") ? "&" : "#";
+        return res.redirect(`${targetUrl}${sep}token=${encodeURIComponent(`${sessionId}.${sessionSignature}`)}`);
+      }
+      res.redirect(targetUrl);
     } catch (error) {
       console.error("Discord OAuth callback failed:", error.message);
       res
@@ -363,11 +405,17 @@ function startDashboard(client, port) {
   });
 
   app.post("/auth/logout", (req, res) => {
-    const raw = (req.headers.cookie || "")
-      .split(";")
-      .map((value) => value.trim())
-      .find((value) => value.startsWith("orbit_session="))
-      ?.slice("orbit_session=".length);
+    const authHeader = req.headers.authorization || "";
+    const bearer = authHeader.startsWith("Bearer ")
+      ? authHeader.slice(7).trim()
+      : "";
+    const raw =
+      bearer ||
+      (req.headers.cookie || "")
+        .split(";")
+        .map((value) => value.trim())
+        .find((value) => value.startsWith("orbit_session="))
+        ?.slice("orbit_session=".length);
     const sessionId = (raw || "").split(".")[0];
     if (sessionId) sessions.delete(sessionId);
     res.setHeader(
