@@ -526,13 +526,23 @@
       <button class="dialog-ok" data-close>Rozumiem</button>
     </dialog>
 
+    <dialog class="login-dialog" id="turnstile-dialog" aria-labelledby="turnstile-title">
+      <button class="dialog-x" data-close aria-label="Zamknij okno">×</button>
+      <span class="section-eyebrow">OCHRONA ANTY-BOT</span>
+      <h2 id="turnstile-title">Weryfikacja bezpieczeństwa</h2>
+      <p>Potwierdź, że jesteś człowiekiem, zanim przejdziesz do logowania Discord.</p>
+      <div id="turnstile-widget" style="display:flex;justify-content:center;margin:16px 0;"></div>
+    </dialog>
+
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
     <script>
       window.CAMOLI_OAUTH_READY = true;
+      window.CAMOLI_TURNSTILE_SITE_KEY = "";
       window.CAMOLI_OAUTH_URL =
         window.location.hostname === "localhost" ||
         window.location.hostname === "127.0.0.1"
-          ? "/verify?next=/dashboard"
-          : "https://oauth2-camoli.onrender.com/verify?next=/dashboard";
+          ? "/auth/discord?returnTo=/dashboard"
+          : "https://oauth2-camoli.onrender.com/auth/discord";
     </script>
     <script src="/home.js"></script>
     <script type="module" src="/firebase-config.js"></script>

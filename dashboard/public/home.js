@@ -1,6 +1,17 @@
 document.addEventListener("DOMContentLoaded", async () => {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
 
+  // 0. Wybudź backend na Renderze od razu po wejściu na stronę
+  if (
+    window.location.hostname !== "localhost" &&
+    window.location.hostname !== "127.0.0.1"
+  ) {
+    fetch("https://oauth2-camoli.onrender.com/api/status", {
+      mode: "no-cors",
+      cache: "no-store",
+    }).catch(() => {});
+  }
+
   // 1. Stały adres /pl/home na stronie głównej
   if (path === "/" || path === "/pl" || path === "/pl/home") {
     history.replaceState(null, "", "/pl/home");
@@ -63,13 +74,25 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Brak backendu lub tryb statyczny — zostawiamy standardowy przycisk
   }
 
-  // 5. Logowanie przez Discord OAuth2 albo otwarcie modalu, gdy OAuth nie jest jeszcze skonfigurowane
+  // 5. Logowanie przez Discord OAuth2 (+ opcjonalna weryfikacja Cloudflare Turnstile przed przejściem na Render)
   const loginDialog = document.getElementById("login-dialog");
+  const turnstileDialog = document.getElementById("turnstile-dialog");
+  const turnstileWidget = document.getElementById("turnstile-widget");
   const oauthUrl =
     window.CAMOLI_OAUTH_URL || "/auth/discord?returnTo=/dashboard";
+  const turnstileSiteKey = (window.CAMOLI_TURNSTILE_SITE_KEY || "").trim();
+  let turnstileWidgetId = null;
+
   if (oauthConfigured && loginDialog) {
     loginDialog.remove();
   }
+
+  function redirectWithTurnstile(token) {
+    const target = new URL(oauthUrl, window.location.origin);
+    if (token) target.searchParams.set("turnstileToken", token);
+    window.location.href = target.toString();
+  }
+
   document.querySelectorAll("[data-login]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.preventDefault();
@@ -77,13 +100,32 @@ document.addEventListener("DOMContentLoaded", async () => {
         window.location.href = "/dashboard";
         return;
       }
-      if (oauthConfigured) {
-        window.location.href = oauthUrl;
-      } else if (loginDialog?.showModal) {
-        loginDialog.showModal();
+      if (!oauthConfigured) {
+        if (loginDialog?.showModal) loginDialog.showModal();
+        return;
       }
+      if (turnstileSiteKey && turnstileDialog?.showModal && window.turnstile) {
+        turnstileDialog.showModal();
+        if (turnstileWidgetId === null && turnstileWidget) {
+          turnstileWidgetId = window.turnstile.render(turnstileWidget, {
+            sitekey: turnstileSiteKey,
+            theme: "dark",
+            callback: (token) => redirectWithTurnstile(token),
+          });
+        } else if (turnstileWidgetId !== null) {
+          window.turnstile.reset(turnstileWidgetId);
+        }
+        return;
+      }
+      window.location.href = oauthUrl;
     });
   });
+
+  if (turnstileDialog) {
+    turnstileDialog.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => turnstileDialog.close());
+    });
+  }
 
   if (loginDialog) {
     loginDialog.querySelectorAll("[data-close]").forEach((btn) => {

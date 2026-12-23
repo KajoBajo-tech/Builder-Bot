@@ -177,7 +177,7 @@ function startDashboard(client, port) {
   app.get("/dashboard/:guildId", sendDashboardPage);
   app.get("/dashboard/:guildId/:tab", sendDashboardPage);
 
-  app.get("/auth/discord", (req, res) => {
+  app.get("/auth/discord", async (req, res) => {
     if (!oauthConfigured) {
       return res
         .status(503)
@@ -185,6 +185,33 @@ function startDashboard(client, port) {
         .send(
           `<!doctype html><meta charset="utf-8"><title>Logowanie niedostępne — Orbit</title><p>Logowanie Discord nie jest jeszcze skonfigurowane. Uzupełnij DISCORD_CLIENT_SECRET, DISCORD_REDIRECT_URI i SESSION_SECRET w config.json lub zmiennych środowiskowych. <a href="/">Wróć</a>.</p>`,
         );
+    }
+    const turnstileSecret = getCfg("TURNSTILE_SECRET_KEY");
+    if (turnstileSecret) {
+      const token = req.query.turnstileToken;
+      if (typeof token !== "string" || !token) {
+        return res.status(403).send("Wymagana weryfikacja Cloudflare Turnstile.");
+      }
+      try {
+        const verifyRes = await fetch(
+          "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams({
+              secret: turnstileSecret,
+              response: token,
+            }),
+            signal: AbortSignal.timeout(8000),
+          },
+        );
+        const verifyData = await verifyRes.json();
+        if (!verifyData.success) {
+          return res.status(403).send("Weryfikacja Cloudflare Turnstile nie powiodła się.");
+        }
+      } catch {
+        return res.status(502).send("Błąd połączenia z Cloudflare Turnstile.");
+      }
     }
     const state = crypto.randomBytes(32).toString("hex");
     const returnTo = safeRedirectTarget(
