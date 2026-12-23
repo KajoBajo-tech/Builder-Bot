@@ -3,4 +3,5 @@ git remote set-url --add --push origin https://github.com/KajoBajo-tech/oauth2.g
 git remote -v
 git add .
 git commit -m "Aktualizacja server.js"
-git push  
+git push
+firebase deploy --only hosting

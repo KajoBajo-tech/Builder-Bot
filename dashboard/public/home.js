@@ -104,16 +104,25 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (loginDialog?.showModal) loginDialog.showModal();
         return;
       }
-      if (turnstileSiteKey && turnstileDialog?.showModal && window.turnstile) {
+      if (turnstileSiteKey && turnstileDialog?.showModal) {
         turnstileDialog.showModal();
-        if (turnstileWidgetId === null && turnstileWidget) {
-          turnstileWidgetId = window.turnstile.render(turnstileWidget, {
-            sitekey: turnstileSiteKey,
-            theme: "dark",
-            callback: (token) => redirectWithTurnstile(token),
-          });
-        } else if (turnstileWidgetId !== null) {
-          window.turnstile.reset(turnstileWidgetId);
+        const renderTurnstile = () => {
+          if (!window.turnstile || !turnstileWidget) return false;
+          if (turnstileWidgetId === null) {
+            turnstileWidgetId = window.turnstile.render(turnstileWidget, {
+              sitekey: turnstileSiteKey,
+              theme: "dark",
+              callback: (token) => redirectWithTurnstile(token),
+            });
+          } else {
+            window.turnstile.reset(turnstileWidgetId);
+          }
+          return true;
+        };
+        if (!renderTurnstile()) {
+          const timer = setInterval(() => {
+            if (renderTurnstile()) clearInterval(timer);
+          }, 150);
         }
         return;
       }
